@@ -14,6 +14,7 @@ runtime:
 
 dependencies:
   - jev_rerank
+  - mteb/scifact
   - offline_eval
 
 datasets:

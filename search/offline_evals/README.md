@@ -55,6 +55,7 @@ Keep `spice run` running. In `spicepod.yaml`, uncomment `dependencies:` and `llm
 ```yaml
 # dependencies:
 #   - llm_rerank
+#   - mteb/scifact
 #   - offline_eval
 ```
 
@@ -62,6 +63,7 @@ Keep `spice run` running. In `spicepod.yaml`, uncomment `dependencies:` and `llm
 ```yaml
 dependencies:
   - llm_rerank
+#   - mteb/scifact
 #   - offline_eval
 ```
 
@@ -93,12 +95,13 @@ SELECT _id, title, _score FROM search_pipeline('vitamin D deficiency') limit 5;
 
 The dataset we have been search upon, is apart of a well known, open source benchmark [MTEB](https://huggingface.co/mteb). Because of this, there are search queries with predefined, correct answers. We can use these questions to measure the impact of adding a reranker model, upgrading the underlying model, or changing rerankers entirely. 
 
-In `spicepod.yaml`, uncomment `offline_eval`:
+In `spicepod.yaml`, uncomment `mteb/scifact` and `offline_eval`:
 
 **Before**
 ```yaml
 dependencies:
   - llm_rerank
+#   - mteb/scifact
 #   - offline_eval
 ```
 
@@ -106,12 +109,15 @@ dependencies:
 ```yaml
 dependencies:
   - llm_rerank
+  - mteb/scifact
   - offline_eval
 ```
 
+`mteb/scifact` loads the benchmark: the test queries (`test_queries`) and the relevance judgments (`relevance_data`). `offline_eval` reads these two datasets, and does not depend on SciFact. To evaluate on a different benchmark, replace `mteb/scifact` with a spicepod that gives `test_queries` (`_id`, `text`) and `relevance_data` (`query-id`, `corpus-id`, `score`).
+
 This reload will take more time. It will load the MTEB questions and correct answers, then run each question against our `search_pipeline(query)`, and calculating the statistical accuracy of our results. 
 
-The important log line will look similar to (`search_results` completes running, then dependent tables `query_metrics` and `retrieval_metrics` register):
+The important log lines look similar to these. `search_results` completes, then the views that depend on it (such as `query_metrics` and `retrieval_metrics`) register:
 ```text
 2026-11-28T01:03:58.779514Z  INFO runtime_table::accelerated::refresh_task: Loaded 200 rows (8.66 kiB) for view search_results in 8s 888ms.
 2026-11-28T01:03:58.859689Z  INFO runtime::datafusion: View query_metrics registered.
@@ -119,12 +125,11 @@ The important log line will look similar to (`search_results` completes running,
 2026-11-28T01:03:59.228387Z  INFO runtime::datafusion: View retrieval_metrics registered.
 ```
 
-200 rows is 20 queries, which for each `search_pipeline(query)` produces 10 rows. 
+200 rows is 20 queries, which for each `search_pipeline(query)` produces 10 rows.
 
 ## Step 4. Explore the results
 Because the `search_results` are evaluated once, we can explore the results without rerunning any `search_pipeline` requests. 
-
-
+Since spice supports views and UDTFs, important or interesting SQL can be stored and shared. `spicepods/offline_eval/spicepod.yaml` defines several views atop `search_pipeline`:
 
 ```sql
 SELECT k, ROUND(ndcg, 4) AS ndcg, ROUND(recall, 4) AS recall, ROUND(mrr, 4) AS mrr, ROUND(precision, 4) AS precision
@@ -147,15 +152,10 @@ ORDER BY k;
 A mean can hide a lot. How are the queries spread?
 
 ```sql
-SELECT CASE WHEN ndcg = 1 THEN 'perfect'
-            WHEN ndcg >= 0.5 THEN 'good (>= 0.5)'
-            WHEN ndcg > 0 THEN 'poor (< 0.5)'
-            ELSE 'miss (0)' END AS bucket,
-       COUNT(*) AS queries
-FROM query_metrics
+SELECT bucket, queries
+FROM ndcg_distribution
 WHERE k = 10
-GROUP BY 1
-ORDER BY 2 DESC;
+ORDER BY queries DESC;
 ```
 ```
 +---------------+---------+
@@ -171,11 +171,10 @@ ORDER BY 2 DESC;
 Which queries find no relevant document in the top 10?
 
 ```sql
-SELECT m.query_id, q.text AS query
-FROM query_metrics m
-JOIN eval_queries q ON q.query_id = m.query_id
-WHERE m.k = 10 AND m.ndcg = 0
-ORDER BY m.query_id;
+SELECT query_id, text AS query
+FROM missed_queries
+WHERE k = 10
+ORDER BY query_id;
 ```
 ```
 +----------+------------------------------------------------------------------------------------------------------+
@@ -190,14 +189,13 @@ ORDER BY m.query_id;
 For one query, compare what the search returned with what a person judged relevant (we will use `query_id=1` from above):
 
 ```sql
-SELECT 'expected' AS kind, CAST(NULL AS BIGINT) AS rank, c.title
-FROM relevance_judgments j JOIN corpus c ON c._id = j.corpus_id
-WHERE j.query_id = '1'
-UNION ALL
-SELECT 'returned', r.rank, c.title
-FROM search_results r JOIN corpus c ON c._id = r.corpus_id
-WHERE r.query_id = '1' AND r.rank <= 3
-ORDER BY kind, rank;
+SELECT r.kind, r.rank, c.title
+FROM result_comparison r 
+JOIN corpus c ON c._id = r.corpus_id
+WHERE 
+  r.query_id = '1' AND 
+  (r.kind = 'expected' OR r.rank <= 3) -- Compare expected vs top-3 from `search_pipeline` (instead of all 10).
+ORDER BY r.kind, r.rank;
 ```
 ```
 +----------+-------+-------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -212,20 +210,12 @@ ORDER BY kind, rank;
 ```
 
 ### Task History
-The above data exploration solely considers the quality of the search result. There are also non-functional factors an engineer will care about. For example, adding a reranker will increase latency of a search result, and some rerankers more than others.
+The above data exploration solely considers the quality of the search result. There are also non-functional factors an engineer will care about. For example, adding a reranker will increase latency of a search result, and some rerankers moreso than others.
 
-The `runtime.task_history` table records the history of all the search results we 
-Task history records the evaluation: one `acceleration_refresh` task for `search_results`, and one `rerank` task for each query. With `captured_context: full`, a `rerank` task keeps its input (the query), and `captured_output` keeps the reranked rows.
 
 ```sql
-SELECT task, input, start_time, ROUND(execution_duration_ms) AS duration_ms
-FROM runtime.task_history
-WHERE trace_id = (
-    -- Find the trace assocaited with refreshing the 'search_results' table.
-    SELECT trace_id FROM runtime.task_history
-    WHERE task = 'acceleration_refresh' AND input = 'search_results'
-    ORDER BY start_time DESC LIMIT 1
-)
+SELECT task, input, start_time, ROUND(duration_ms) AS duration_ms
+FROM eval_latency
 ORDER BY start_time;
 ```
 ```
@@ -253,6 +243,7 @@ Lets try a different reranker.
 ```yaml
 dependencies:
   - llm_rerank
+  - mteb/scifact
   - offline_eval
 ```
 
@@ -260,6 +251,7 @@ dependencies:
 ```yaml
 dependencies:
   - jev_rerank
+  - mteb/scifact
   - offline_eval
 ```
 
@@ -304,13 +296,8 @@ Compared to above, TypeSafe's model produces higher quality answers
 Similar, we can compare latencies:
 
 ```sql
-SELECT task, input, start_time, ROUND(execution_duration_ms) AS duration_ms
-FROM runtime.task_history
-WHERE trace_id = (
-    SELECT trace_id FROM runtime.task_history
-    WHERE task = 'acceleration_refresh' AND input = 'search_results'
-    ORDER BY start_time DESC LIMIT 1
-)
+SELECT task, input, start_time, ROUND(duration_ms) AS duration_ms
+FROM eval_latency
 ORDER BY start_time;
 ```
 ```
@@ -332,7 +319,7 @@ ORDER BY start_time;
 ... 
 ```
 
-The new, TypeSafe pipeline takes 263.5 ms on average, compared to OpenAI's 486.0 ms.
+The new, TypeSafe pipeline takes 263.5 ms on average, 45% faster than OpenAI's 486.0 ms.
 
 ## Clean up
 

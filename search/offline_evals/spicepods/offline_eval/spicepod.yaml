@@ -2,31 +2,16 @@ version: v1
 kind: Spicepod
 name: offline_eval
 
-# An offline evaluation of a search pipeline on MTEB SciFact. Import it as a
-# dependency. The root spicepod, or another dependency, must give:
+# An offline evaluation of a search pipeline. Import it as a dependency. The
+# root spicepod, or another dependency, must give:
 #
 #   - a dataset `corpus` (the documents);
+#   - a dataset `test_queries` with columns `_id` and `text` (the queries);
+#   - a dataset `relevance_data` with columns `query-id`, `corpus-id` and
+#     `score` (the relevance grade a person gave each document for a query;
+#     `mteb/scifact` gives both of these benchmark datasets);
 #   - a table function `search_pipeline(query)` that returns `_id` and `_score`
-#     for the top 10 rows of `corpus`, best first (`llm_rerank` or
-#     `jev_rerank` gives one);
-#   - `runtime.functions.enabled: true`, because the runtime ignores the
-#     `runtime` section of a dependency.
-
-datasets:
-  # The benchmark: test queries, and the documents a person judged relevant to each query.
-  - from: https://huggingface.co/api/datasets/mteb/scifact/parquet/queries/queries/0.parquet
-    name: test_queries
-    params:
-      file_format: parquet
-    acceleration:
-      enabled: true
-
-  - from: https://huggingface.co/api/datasets/mteb/scifact/parquet/default/test/0.parquet
-    name: relevance_data
-    params:
-      file_format: parquet
-    acceleration:
-      enabled: true
+#     for the top 10 rows of `corpus`.
 
 views:
   # The queries to evaluate: a fixed sample of 20 judged queries. Each query costs
@@ -126,3 +111,56 @@ views:
              COUNT(*) AS queries
       FROM query_metrics
       GROUP BY k
+
+  # How the nDCG of each query is spread, for each cutoff k. A mean can hide
+  # many misses.
+  - name: ndcg_distribution
+    sql: |
+      SELECT k,
+             CASE WHEN ndcg = 1 THEN 'perfect'
+                  WHEN ndcg >= 0.5 THEN 'good (>= 0.5)'
+                  WHEN ndcg > 0 THEN 'poor (< 0.5)'
+                  ELSE 'miss (0)' END AS bucket,
+             COUNT(*) AS queries
+      FROM query_metrics
+      GROUP BY 1, 2
+
+  # The queries that find no relevant document in the top k.
+  - name: missed_queries
+    sql: |
+      SELECT m.query_id, m.k, q.text
+      FROM query_metrics m
+      JOIN eval_queries q ON q.query_id = m.query_id
+      WHERE m.ndcg = 0
+
+  # For each query, the documents a person judged relevant ('expected'), and
+  # the documents the search returned ('returned') with their grade (0 when
+  # not judged). Join to `corpus` on `corpus_id` to see the documents.
+  - name: result_comparison
+    sql: |
+      SELECT j.query_id, 'expected' AS kind, CAST(NULL AS BIGINT) AS rank,
+             j.corpus_id, j.grade
+      FROM relevance_judgments j
+      UNION ALL
+      SELECT r.query_id, 'returned' AS kind, r.rank,
+             r.corpus_id, COALESCE(j.grade, 0.0) AS grade
+      FROM search_results r
+      LEFT JOIN relevance_judgments j
+        ON j.query_id = r.query_id AND j.corpus_id = r.corpus_id
+
+  # Each task in the most recent refresh of `search_results`: the refresh, and
+  # the model calls of the pipeline (for example, one `rerank` for each query).
+  # The root spicepod must set `runtime.task_history.enabled: true`.
+  - name: eval_latency
+    sql: |
+      WITH latest AS (
+        SELECT trace_id
+        FROM runtime.task_history
+        WHERE task = 'acceleration_refresh' AND input = 'search_results'
+        ORDER BY start_time DESC
+        LIMIT 1
+      )
+      SELECT t.task, t.input, t.start_time,
+             t.execution_duration_ms AS duration_ms
+      FROM runtime.task_history t
+      JOIN latest l ON l.trace_id = t.trace_id
