@@ -104,7 +104,7 @@ views:
       enabled: true
       engine: cayenne
       mode: file
-      refresh_check_interval: 1y
+      refresh_check_interval: 365d
     sql: |
       SELECT q.query_id,
              CAST(r._id AS VARCHAR) AS corpus_id,
