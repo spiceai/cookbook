@@ -2,16 +2,86 @@ version: v1
 kind: Spicepod
 name: offline_eval
 
-# An offline evaluation of a search pipeline. Import it as a dependency. The
-# root spicepod, or another dependency, must give:
+# A self-contained offline evaluation of a search pipeline. It contains the
+# root spicepod and its dependencies (`jev_rerank`, `mteb/scifact`) in one file:
 #
-#   - a dataset `corpus` (the documents);
-#   - a dataset `test_queries` with columns `_id` and `text` (the queries);
-#   - a dataset `relevance_data` with columns `query-id`, `corpus-id` and
-#     `score` (the relevance grade a person gave each document for a query;
-#     `mteb/scifact` gives both of these benchmark datasets);
-#   - a table function `search_pipeline(query)` that returns `_id` and `_score`
-#     for the top 10 rows of `corpus`.
+#   - the dataset `corpus` (the MTEB SciFact documents, with a full-text index);
+#   - the datasets `test_queries` and `relevance_data` (the SciFact benchmark);
+#   - the table function `search_pipeline(query)` (full-text search, then a
+#     rerank with the `jev` model);
+#   - the eval views.
+
+runtime:
+  task_history:
+    enabled: true
+    captured_output: truncated
+    captured_context: full
+    retention_period: 8h
+
+  functions:
+    enabled: true
+
+models:
+  # A TypeSafe decision model. As a reranker, it scores each candidate (pointwise)
+  # with a calibrated probability of relevance.
+  - from: typesafe:jev
+    name: jev
+    params:
+      typesafe_api_key: ${secrets:TYPESAFE_API_KEY}
+
+datasets:
+  - from: https://huggingface.co/api/datasets/mteb/scifact/parquet/corpus/corpus/0.parquet
+    name: corpus
+    params:
+      file_format: parquet
+    acceleration:
+      enabled: true
+      engine: cayenne
+      mode: file
+    columns:
+      - name: text
+        full_text_search:
+          enabled: true
+          row_id:
+            - _id
+
+  # The MTEB SciFact benchmark: test queries, and the documents a person judged
+  # relevant to each query.
+  - from: https://huggingface.co/api/datasets/mteb/scifact/parquet/queries/queries/0.parquet
+    name: test_queries
+    params:
+      file_format: parquet
+    acceleration:
+      enabled: true
+
+  - from: https://huggingface.co/api/datasets/mteb/scifact/parquet/default/test/0.parquet
+    name: relevance_data
+    params:
+      file_format: parquet
+    acceleration:
+      enabled: true
+
+# The search to evaluate: the top 10 corpus rows for one query, best first.
+# Full-text search finds 20 candidates, and the model reranks them.
+functions:
+  - name: search_pipeline
+    from: sql
+    kind: table
+    volatility: stable
+    signature:
+      args: [{ name: query, type: utf8 }]
+      returns:
+        - { name: _id, type: largeutf8 }
+        - { name: title, type: largeutf8 }
+        - { name: _score, type: float64 }
+    body: |
+      SELECT _id, title, CAST(rerank_score AS DOUBLE) AS _score
+      FROM rerank(
+        text_search(corpus, query, text, limit => 20),
+        document => 'text',
+        model => 'jev',
+        limit => 10
+      )
 
 views:
   # The queries to evaluate: a fixed sample of 20 judged queries. Each query costs
@@ -34,7 +104,7 @@ views:
       enabled: true
       engine: cayenne
       mode: file
-      refresh_check_interval: 1h
+      refresh_check_interval: 1y
     sql: |
       SELECT q.query_id,
              CAST(r._id AS VARCHAR) AS corpus_id,
@@ -150,7 +220,6 @@ views:
 
   # Each task in the most recent refresh of `search_results`: the refresh, and
   # the model calls of the pipeline (for example, one `rerank` for each query).
-  # The root spicepod must set `runtime.task_history.enabled: true`.
   - name: eval_latency
     sql: |
       WITH latest AS (
