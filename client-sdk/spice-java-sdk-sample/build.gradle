@@ -14,6 +14,14 @@ dependencies {
     implementation 'ai.spice:spiceai:0.8.1'
 }
 
+// Resolve each configuration only to the versions in gradle.lockfile, and check each
+// artifact against the SHA-256 checksums in gradle/verification-metadata.xml.
+// After a dependency change, regenerate both files with:
+//   gradle --write-verification-metadata sha256 dependencies --write-locks
+dependencyLocking {
+    lockAllConfigurations()
+}
+
 application {
     mainClass = 'ai.spice.example.App'
 }
