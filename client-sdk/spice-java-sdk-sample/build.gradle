@@ -18,7 +18,8 @@ dependencies {
 // Resolve each configuration only to the versions in gradle.lockfile, and check each
 // artifact against the SHA-256 checksums in gradle/verification-metadata.xml.
 // After a dependency change, regenerate both files with:
-//   gradle --write-verification-metadata sha256 dependencies --write-locks
+//   gradle -g "$(mktemp -d)" --write-verification-metadata sha256 dependencies --write-locks
+// The empty Gradle home makes Gradle record every downloaded file, including parent POMs.
 dependencyLocking {
     lockAllConfigurations()
 }
