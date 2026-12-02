@@ -5,8 +5,9 @@ plugins {
 group = 'ai.spice.example'
 version = '1.0-SNAPSHOT'
 
+// Maven Central only: mavenLocal() makes resolution depend on the contents of ~/.m2,
+// and then gradle.lockfile and gradle/verification-metadata.xml cannot match on all machines.
 repositories {
-    mavenLocal()
     mavenCentral()
 }
 
