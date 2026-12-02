@@ -6,6 +6,9 @@
     <RootNamespace>spice_dotnet_sdk_sample</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Pin NuGet dependencies in packages.lock.json. In CI, restore fails if the lock file is stale. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
   </PropertyGroup>
 
   <ItemGroup>
