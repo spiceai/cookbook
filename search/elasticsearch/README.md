@@ -38,7 +38,7 @@ From this recipe directory, start Elasticsearch:
 docker compose up -d
 ```
 
-In a new terminal, install the Python dependencies and generate the sample dataset:
+In a new terminal, [install `uv`](https://docs.astral.sh/uv/getting-started/installation/) if needed, then install the Python dependencies and generate the sample dataset:
 
 ```bash
 uv sync --locked
