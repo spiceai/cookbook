@@ -41,8 +41,8 @@ docker compose up -d
 In a new terminal, install the Python dependencies and generate the sample dataset:
 
 ```bash
-pip install pandas pyarrow faker
-python generate_data.py --rows 500 --out articles.parquet
+uv sync --locked
+uv run generate_data.py --rows 500 --out articles.parquet
 ```
 
 This creates an `articles.parquet` file used by the recipe.

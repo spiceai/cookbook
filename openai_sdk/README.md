@@ -63,7 +63,7 @@ You have access to the following dataset:
 
 1. Use `uv venv` to create the virtual environment
 2. Activate the virtual environment: `source .venv/bin/activate`
-3. Ensure the packages are installed: `uv pip install openai python-dotenv`
+3. Install the locked packages from `uv.lock`: `uv sync --locked`
 
 Run the client: `uv run spice_openai_sdk.py` and observe the model's response to the `What datasets do I have access to?` question:
 

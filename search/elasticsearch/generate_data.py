@@ -3,8 +3,8 @@
 Generate articles.parquet — sample data for the Spice search engine example.
 
 Usage:
-  pip install pandas pyarrow faker
-  python generate_data.py [--rows N] [--out PATH]
+  uv sync --locked
+  uv run generate_data.py [--rows N] [--out PATH]
 """
 
 import argparse
