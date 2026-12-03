@@ -1,6 +1,6 @@
 # Sidecar Deployment Architecture
 
-Works with `v1.0+`
+Works with `v2.4+`
 
 The sidecar deployment pattern runs the Spice.ai Runtime as a companion container or process alongside the main application on the same host. This architecture provides low-latency access to accelerated data through localhost communication.
 
@@ -69,7 +69,7 @@ datasets:
           json_object: "*" # Every remaining key, as a JSON string
     acceleration:
       enabled: true
-      engine: duckdb
+      engine: cayenne
       refresh_mode: full # Replace entire dataset on each refresh
       refresh_sql: | # Accelerate specific product subset
         SELECT * FROM products 
@@ -105,17 +105,16 @@ datasets:
           json_object: "*" # Every remaining key, as a JSON string
     acceleration:
       enabled: true
-      engine: duckdb # Persist the accelerated data to a DuckDB file
-      mode: file
+      engine: cayenne
+      mode: file # Persist the accelerated data to disk
       refresh_mode: append # Append only the data that has changed since the last refresh
       refresh_sql:
         | # Configure the initial load of the dataset to only load data from the last 90 days
         SELECT * FROM customer_interactions 
         WHERE interaction_timestamp >= NOW() - INTERVAL '90 days'
-      primary_key: interaction_id # Primary key is required if data is updated in place as opposed to only appending new data
-      on_conflict:
-        interaction_id: upsert # Tell the runtime how to handle conflicts when updating data in place, i.e. update the existing row with the new data
+      primary_key: interaction_id # Required if data is updated in place: a newer row with the same key replaces the existing row
       refresh_check_interval: 30s # Refresh the data every 30 seconds
+      refresh_append_overlap: 5m # Re-read the last 5 minutes on each append, so an update that arrives late is still loaded
       refresh_retry_enabled: true # Retry the refresh if it fails
       refresh_retry_max_attempts: 3 # Retry the refresh up to 3 times
       retention_check_enabled: true # Check if the data is older than the retention period
@@ -127,7 +126,7 @@ datasets:
 
 ### Dataset Size Management
 
-Small datasets perform well with in-memory acceleration using Arrow/DuckDB. Medium-sized datasets benefit from file-mode DuckDB for persistence between restarts and improved startup times. Large datasets may require investigating an alternative architecture if performance or startup times are not acceptable.
+Small datasets perform well with in-memory Cayenne acceleration, the default `mode`. Medium-sized datasets benefit from Cayenne `mode: file` for persistence between restarts and improved startup times. Large datasets may require investigating an alternative architecture if performance or startup times are not acceptable.
 
 The choice between these approaches depends on host machine performance and network speed between the runtime and data source. Starting with a simple full refresh configuration and progressing to more complex configurations (i.e. append mode) as requirements evolve is recommended.
 

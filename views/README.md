@@ -38,30 +38,30 @@ spice add spiceai/tpch
 Example output:
 
 ```bash
-2025-05-18T20:17:42.674632Z  INFO runtime::init::dataset: Dataset tpch.customer registered (s3://spiceai-demo-datasets/tpch/customer/), acceleration (duckdb), results cache enabled.
-2025-05-18T20:17:42.677295Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.customer
-2025-05-18T20:17:43.689020Z  INFO runtime::init::dataset: Dataset tpch.lineitem registered (s3://spiceai-demo-datasets/tpch/lineitem/), acceleration (duckdb), results cache enabled.
-2025-05-18T20:17:43.691802Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.lineitem
-2025-05-18T20:17:44.573390Z  INFO runtime::init::dataset: Dataset tpch.nation registered (s3://spiceai-demo-datasets/tpch/nation/), acceleration (duckdb), results cache enabled.
-2025-05-18T20:17:44.575014Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.nation
-2025-05-18T20:17:45.012944Z  INFO runtime_table::accelerated::refresh_task: Loaded 150,000 rows (33.72 MiB) for dataset tpch.customer in 2s 335ms.
-2025-05-18T20:17:45.465199Z  INFO runtime_table::accelerated::refresh_task: Loaded 25 rows (3.35 kiB) for dataset tpch.nation in 890ms.
-2025-05-18T20:17:45.579670Z  INFO runtime::init::dataset: Dataset tpch.orders registered (s3://spiceai-demo-datasets/tpch/orders/), acceleration (duckdb), results cache enabled.
-2025-05-18T20:17:45.584503Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.orders
-2025-05-18T20:17:46.861509Z  INFO runtime::init::dataset: Dataset tpch.part registered (s3://spiceai-demo-datasets/tpch/part/), acceleration (duckdb), results cache enabled.
-2025-05-18T20:17:46.863911Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.part
-2025-05-18T20:17:47.979505Z  INFO runtime::init::dataset: Dataset tpch.partsupp registered (s3://spiceai-demo-datasets/tpch/partsupp/), acceleration (duckdb), results cache enabled.
-2025-05-18T20:17:47.981985Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.partsupp
-2025-05-18T20:17:48.661190Z  INFO runtime_table::accelerated::refresh_task: Loaded 200,000 rows (35.76 MiB) for dataset tpch.part in 1s 797ms.
-2025-05-18T20:17:48.947079Z  INFO runtime::init::dataset: Dataset tpch.region registered (s3://spiceai-demo-datasets/tpch/region/), acceleration (duckdb), results cache enabled.
-2025-05-18T20:17:48.949633Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.region
-2025-05-18T20:17:49.863619Z  INFO runtime_table::accelerated::refresh_task: Loaded 5 rows (1008.00 B) for dataset tpch.region in 913ms.
-2025-05-18T20:17:49.979310Z  INFO runtime::init::dataset: Dataset tpch.supplier registered (s3://spiceai-demo-datasets/tpch/supplier/), acceleration (duckdb), results cache enabled.
-2025-05-18T20:17:49.980156Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.supplier
-2025-05-18T20:17:51.387183Z  INFO runtime_table::accelerated::refresh_task: Loaded 10,000 rows (1.83 MiB) for dataset tpch.supplier in 1s 407ms.
-2025-05-18T20:17:52.873917Z  INFO runtime_table::accelerated::refresh_task: Loaded 800,000 rows (141.47 MiB) for dataset tpch.partsupp in 4s 891ms.
-2025-05-18T20:18:01.715009Z  INFO runtime_table::accelerated::refresh_task: Loaded 6,001,215 rows (1.07 GiB) for dataset tpch.lineitem in 18s 23ms.
-2025-05-18T20:18:01.862647Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,500,000 rows (212.25 MiB) for dataset tpch.orders in 16s 278ms
+2026-12-03T07:57:27.921571Z  INFO runtime::init::dataset: Dataset tpch.nation registered (s3://spiceai-demo-datasets/tpch/nation/), acceleration (cayenne), results cache enabled.
+2026-12-03T07:57:27.923111Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.nation
+2026-12-03T07:57:28.057297Z  INFO runtime::init::dataset: Dataset tpch.region registered (s3://spiceai-demo-datasets/tpch/region/), acceleration (cayenne), results cache enabled.
+2026-12-03T07:57:28.058456Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.region
+2026-12-03T07:57:28.251012Z  INFO runtime::init::dataset: Dataset tpch.part registered (s3://spiceai-demo-datasets/tpch/part/), acceleration (cayenne), results cache enabled.
+2026-12-03T07:57:28.252051Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.part
+2026-12-03T07:57:28.259026Z  INFO runtime::init::dataset: Dataset tpch.orders registered (s3://spiceai-demo-datasets/tpch/orders/), acceleration (cayenne), results cache enabled.
+2026-12-03T07:57:28.260202Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.orders
+2026-12-03T07:57:28.319446Z  INFO runtime::init::dataset: Dataset tpch.supplier registered (s3://spiceai-demo-datasets/tpch/supplier/), acceleration (cayenne), results cache enabled.
+2026-12-03T07:57:28.320632Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.supplier
+2026-12-03T07:57:28.358556Z  INFO runtime::init::dataset: Dataset tpch.lineitem registered (s3://spiceai-demo-datasets/tpch/lineitem/), acceleration (cayenne), results cache enabled.
+2026-12-03T07:57:28.359703Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.lineitem
+2026-12-03T07:57:28.385053Z  INFO runtime::init::dataset: Dataset tpch.customer registered (s3://spiceai-demo-datasets/tpch/customer/), acceleration (cayenne), results cache enabled.
+2026-12-03T07:57:28.386228Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.customer
+2026-12-03T07:57:28.516602Z  INFO runtime::init::dataset: Dataset tpch.partsupp registered (s3://spiceai-demo-datasets/tpch/partsupp/), acceleration (cayenne), results cache enabled.
+2026-12-03T07:57:28.517766Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.partsupp
+2026-12-03T07:57:28.801511Z  INFO runtime_table::accelerated::refresh_task: Loaded 25 rows (2.59 kiB) for dataset tpch.nation in 878ms.
+2026-12-03T07:57:28.847250Z  INFO runtime_table::accelerated::refresh_task: Loaded 5 rows (480.00 B) for dataset tpch.region in 788ms.
+2026-12-03T07:57:29.594760Z  INFO runtime_table::accelerated::refresh_task: Loaded 10,000 rows (1.68 MiB) for dataset tpch.supplier in 1s 274ms.
+2026-12-03T07:57:31.717948Z  INFO runtime_table::accelerated::refresh_task: Loaded 200,000 rows (32.13 MiB) for dataset tpch.part in 3s 465ms.
+2026-12-03T07:57:34.455028Z  INFO runtime_table::accelerated::refresh_task: Loaded 150,000 rows (29.12 MiB) for dataset tpch.customer in 6s 68ms.
+2026-12-03T07:57:36.554049Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,500,000 rows (195.86 MiB) for dataset tpch.orders in 8s 293ms.
+2026-12-03T07:57:38.640846Z  INFO runtime_table::accelerated::refresh_task: Loaded 800,000 rows (121.78 MiB) for dataset tpch.partsupp in 10s 123ms.
+2026-12-03T07:57:39.887951Z  INFO runtime_table::accelerated::refresh_task: Loaded 6,001,215 rows (1011.77 MiB) for dataset tpch.lineitem in 11s 528ms.
 ```
 
 ## Step 3: Create View
@@ -76,7 +76,6 @@ views:
     acceleration:
       enabled: true
       refresh_check_interval: 1h
-      engine: duckdb
 
     sql: |
       SELECT
@@ -125,9 +124,9 @@ EOF
 Example output:
 
 ```bash
-2025-05-18T20:20:11.150665Z  INFO runtime::datafusion: View supplier_order_waits registered, acceleration (duckdb, 3600s refresh).
-2025-05-18T20:20:11.151971Z  INFO runtime_table::accelerated::refresh_task: Loading data for view supplier_order_waits
-2025-05-18T20:20:12.414223Z  INFO runtime_table::accelerated::refresh_task: Loaded 10,000 rows (481.43 kiB) for view supplier_order_waits in 1s 262ms.
+2026-12-03T07:59:40.289298Z  INFO runtime::datafusion: View supplier_order_waits registered, acceleration (cayenne, 3600s refresh).
+2026-12-03T07:59:40.290641Z  INFO runtime_table::accelerated::refresh_task: Loading data for view supplier_order_waits
+2026-12-03T07:59:40.455409Z  INFO runtime_table::accelerated::refresh_task: Loaded 10,000 rows (479.20 kiB) for view supplier_order_waits in 164ms.
 ```
 
 ## Step 4: Run Queries
@@ -268,7 +267,6 @@ views:
     acceleration:
       enabled: true
       refresh_cron: "* * * * *"
-      engine: duckdb
 
     sql: |
       ... # unchanged
@@ -283,11 +281,11 @@ spice run
 Example output:
 
 ```bash
-2025-05-18T20:20:11.150665Z  INFO runtime::datafusion: View supplier_order_waits registered, acceleration (duckdb).
-2025-05-18T20:20:11.151971Z  INFO runtime_table::accelerated::refresh_task: Loading data for view supplier_order_waits
-2025-05-18T20:20:12.414223Z  INFO runtime_table::accelerated::refresh_task: Loaded 10,000 rows (481.43 kiB) for view supplier_order_waits in 1s 262ms.
-2025-05-18T20:21:00.151971Z  INFO runtime_table::accelerated::refresh_task: Loading data for view supplier_order_waits
-2025-05-18T20:21:01.414223Z  INFO runtime_table::accelerated::refresh_task: Loaded 10,000 rows (481.43 kiB) for view supplier_order_waits in 1s 262ms.
+2026-12-03T08:00:02.200382Z  INFO runtime::datafusion: View supplier_order_waits registered, acceleration (cayenne).
+2026-12-03T08:00:02.201609Z  INFO runtime_table::accelerated::refresh_task: Loading data for view supplier_order_waits
+2026-12-03T08:00:02.362609Z  INFO runtime_table::accelerated::refresh_task: Loaded 10,000 rows (479.20 kiB) for view supplier_order_waits in 161ms.
+2026-12-03T08:01:00.366214Z  INFO runtime_table::accelerated::refresh_task: Loading data for view supplier_order_waits
+2026-12-03T08:01:00.541539Z  INFO runtime_table::accelerated::refresh_task: Loaded 10,000 rows (479.20 kiB) for view supplier_order_waits in 175ms.
 ```
 
 ## Additional Resources

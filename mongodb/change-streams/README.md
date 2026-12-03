@@ -1,6 +1,6 @@
 # MongoDB Change Streams
 
-Works with `v2.0+`
+Works with `v2.4+`
 
 This recipe demonstrates how to stream real-time changes from a MongoDB collection into Spice using [MongoDB Change Streams](https://www.mongodb.com/docs/manual/changeStreams/). Inserts, updates, and deletes propagate automatically to the Spice accelerator — no Debezium or Kafka required.
 
@@ -78,7 +78,7 @@ You should see the dataset bootstrap and then transition to live streaming:
 
 ```
 2025-01-13T12:00:00Z  INFO runtime::init::dataset: Dataset orders initializing...
-2025-01-13T12:00:00Z  INFO runtime::init::dataset: Dataset orders registered (mongodb:orders), acceleration (duckdb:file, changes).
+2025-01-13T12:00:00Z  INFO runtime::init::dataset: Dataset orders registered (mongodb:orders), acceleration (cayenne:file, changes), results cache enabled.
 2025-01-13T12:00:00Z  INFO connector_mongodb::changes: MongoDB Change Stream started; bootstrapping accelerator from collection snapshot dataset=orders collection=orders
 2025-01-13T12:00:00Z  INFO connector_mongodb::changes: MongoDB collection snapshot complete; resuming Change Stream events from captured token dataset=orders collection=orders
 2025-01-13T12:00:00Z  INFO runtime: All components are loaded. Spice runtime is ready!
