@@ -12,10 +12,18 @@ runtime:
   functions:
     enabled: true
 
-dependencies:
-  - jev_rerank
-  - mteb/scifact
-  - offline_eval
+  # Step 5: Flight DoPut needs an API key with write access (`:rw`).
+  # auth:
+  #   api-key:
+  #     enabled: true
+  #     keys:
+  #       - ${ secrets:SPICE_API_KEY }:rw
+
+# dependencies:
+#   - llm_rerank
+#   - mteb/scifact
+#   - offline_eval
+#   - eval_runs
 
 datasets:
   - from: https://huggingface.co/api/datasets/mteb/scifact/parquet/corpus/corpus/0.parquet

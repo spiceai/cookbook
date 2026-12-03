@@ -9,12 +9,13 @@ This cookbook focuses on evaluating search configurations offline.
 ## Prerequisites
 
 - Spice CLI `v2.5+`. Follow [Getting Started](https://spiceai.org/docs/getting-started).
-- An OpenAI API key, and a TypeSafe API key for step 5.
+- An OpenAI API key, and a TypeSafe API key for step 6.
+- [uv](https://docs.astral.sh/uv/), to run `save_run.py` in step 5.
 
 ```bash
 git clone https://github.com/spiceai/cookbook.git
 cd cookbook/search/offline_evals
-cp .env.example .env   # then set OPENAI_API_KEY and TYPESAFE_API_KEY
+cp .env.example .env   # then set OPENAI_API_KEY, TYPESAFE_API_KEY and SPICE_API_KEY
 ```
 
 ## Step 1. Search a dataset
@@ -57,6 +58,7 @@ Keep `spice run` running. In `spicepod.yaml`, uncomment `dependencies:` and `llm
 #   - llm_rerank
 #   - mteb/scifact
 #   - offline_eval
+#   - eval_runs
 ```
 
 **After**
@@ -65,6 +67,7 @@ dependencies:
   - llm_rerank
 #   - mteb/scifact
 #   - offline_eval
+#   - eval_runs
 ```
 
 The spice runtime will load these new components. 
@@ -103,6 +106,7 @@ dependencies:
   - llm_rerank
 #   - mteb/scifact
 #   - offline_eval
+#   - eval_runs
 ```
 
 **After**
@@ -111,6 +115,7 @@ dependencies:
   - llm_rerank
   - mteb/scifact
   - offline_eval
+#   - eval_runs
 ```
 
 `mteb/scifact` loads the benchmark: the test queries (`test_queries`) and the relevance judgments (`relevance_data`). `offline_eval` reads these two datasets, and does not depend on SciFact. To evaluate on a different benchmark, replace `mteb/scifact` with a spicepod that gives `test_queries` (`_id`, `text`) and `relevance_data` (`query-id`, `corpus-id`, `score`).
@@ -119,13 +124,12 @@ This reload will take more time. It will load the MTEB questions and correct ans
 
 The important log lines look similar to these. `search_results` completes, then the views that depend on it (such as `query_metrics` and `retrieval_metrics`) register:
 ```text
-2026-11-28T01:03:58.779514Z  INFO runtime_table::accelerated::refresh_task: Loaded 200 rows (8.66 kiB) for view search_results in 8s 888ms.
-2026-11-28T01:03:58.859689Z  INFO runtime::datafusion: View query_metrics registered.
-2026-11-28T01:03:59.225252Z  INFO runtime::datafusion: Dependent table query_metrics for view retrieval_metrics found
-2026-11-28T01:03:59.228387Z  INFO runtime::datafusion: View retrieval_metrics registered.
+2026-12-03T07:50:48.572894Z  INFO runtime_table::accelerated::refresh_task: Loaded 100 rows (4.33 kiB) for view search_results in 4s 752ms.
+2026-12-03T07:50:49.242202Z  INFO runtime::datafusion: View query_metrics registered.
+2026-12-03T07:50:49.245810Z  INFO runtime::datafusion: View retrieval_metrics registered.
 ```
 
-200 rows is 20 queries, which for each `search_pipeline(query)` produces 10 rows.
+100 rows is 10 queries: `search_pipeline(query)` gives 10 rows for each query.
 
 ## Step 4. Explore the results
 Because the `search_results` are evaluated once, we can explore the results without rerunning any `search_pipeline` requests. 
@@ -236,15 +240,84 @@ ORDER BY start_time;
 ...
 ```
 
-## Step 5. Change the search pipeline
+## Step 5. Save the run
 
-Lets try a different reranker. 
+`search_results` holds one run of `search_pipeline`. When the pipeline changes and `search_results` is refreshed, the old results are replaced. To compare pipelines, save each run to a table in Spice before you change the pipeline.
+
+The `eval_runs` spicepod adds a [`sink`](https://spiceai.org/docs/components/data-connectors/sink) dataset with the same name. A `sink` has no source: the rows written to it are kept in its acceleration, a local Cayenne file.
+
+```text
+                    search_results (one run)
+                            │
+          save_run.py (1st run)  ·  INSERT INTO (later runs)
+                            ▼
+eval_runs (sink, Cayenne file): pipeline · run_at · query_id · corpus_id · score · rank
+                            │
+                            ▼
+              run_metrics(): nDCG, recall, MRR, precision for each run
+```
+
+Flight `DoPut` needs an API key with write access. In `spicepod.yaml`, uncomment `auth` and `eval_runs`:
+
+**Before**
+```yaml
+  # auth:
+  #   api-key:
+  #     enabled: true
+  #     keys:
+  #       - ${ secrets:SPICE_API_KEY }:rw
+
+dependencies:
+  - llm_rerank
+  - mteb/scifact
+  - offline_eval
+#   - eval_runs
+```
+
+**After**
+```yaml
+  auth:
+    api-key:
+      enabled: true
+      keys:
+        - ${ secrets:SPICE_API_KEY }:rw
+
+dependencies:
+  - llm_rerank
+  - mteb/scifact
+  - offline_eval
+  - eval_runs
+```
+
+Set `SPICE_API_KEY` in `.env` to a value of your choice. Stop `spice run` with `Ctrl+C` and start it again, so that the runtime uses the key. `search_results` is kept in a file, so the restart does not run the pipeline again.
+
+In the second terminal, give the CLI the same key:
+
+```bash
+export SPICE_API_KEY=<the value in .env>
+```
+
+A `sink` gets its schema from its first write, and the first write must come over [Arrow Flight](https://spiceai.org/docs/api/arrow-flight) `DoPut`. `save_run.py` reads `search_results` from Spice and writes the rows back to `eval_runs`, with the name of the pipeline and the time of the save. The Arrow record batches go back unchanged. It needs [uv](https://docs.astral.sh/uv/), which installs `pyarrow` for it:
+
+```bash
+uv run save_run.py llm_rerank
+```
+
+```text
+Saved 100 rows to eval_runs as pipeline 'llm_rerank'.
+```
+
+## Step 6. Change the search pipeline
+
+Lets try a different reranker.
+
 **Before**
 ```yaml
 dependencies:
   - llm_rerank
   - mteb/scifact
   - offline_eval
+  - eval_runs
 ```
 
 **After**
@@ -253,73 +326,137 @@ dependencies:
   - jev_rerank
   - mteb/scifact
   - offline_eval
+  - eval_runs
 ```
 
-Because `search_results` are stored in a file-based acceleration, they will not immediately rerun. Rerun them by refreshing the table. 
+Because `search_results` are stored in a file-based acceleration, they will not immediately rerun. Rerun them by refreshing the table.
 
 ```bash
 spice refresh search_results
 ```
-```
-2026-11-28T01:30:07.502919Z  INFO runtime_table::accelerated::refresh_task: Loading data for view search_results
-2026-11-28T01:30:10.404736Z  INFO runtime_table::accelerated::refresh_task: Loaded 200 rows (8.66 kiB) for view search_results in 3s 901ms.
+
+```text
+2026-12-03T07:54:19.005015Z  INFO runtime_table::accelerated::refresh_task: Loading data for view search_results
+2026-12-03T07:54:21.807225Z  INFO runtime_table::accelerated::refresh_task: Loaded 100 rows (4.33 kiB) for view search_results in 2s 802ms.
 ```
 
-## Step 7. Compare the results
+`eval_runs` exists now, so save this run in SQL. The `INSERT INTO` runs inside Spice: the query writes its Arrow record batches directly to the Cayenne file of `eval_runs`. `now()` has one value for each statement, so all rows of a run have the same `run_at`.
 
 ```sql
-SELECT k, ROUND(ndcg, 4) AS ndcg, ROUND(recall, 4) AS recall, ROUND(mrr, 4) AS mrr, ROUND(precision, 4) AS precision
-FROM retrieval_metrics
-WHERE k IN (1, 3, 5, 10)
-ORDER BY k;
+INSERT INTO eval_runs
+SELECT 'jev_rerank' AS pipeline, now() AS run_at, *
+FROM search_results;
 ```
-```
-+-------+---------+---------+---------+-----------+
-|   k   |   ndcg  |  recall |   mrr   | precision |
-| int64 | float64 | float64 | float64 |  float64  |
-+-------+---------+---------+---------+-----------+
-| 1     | 0.8     | 0.7333  | 0.8     | 0.8       |
-| 3     | 0.7765  | 0.7667  | 0.8     | 0.3       |
-| 5     | 0.7765  | 0.7667  | 0.8     | 0.18      |
-| 10    | 0.7765  | 0.7667  | 0.8     | 0.09      |
-+-------+---------+---------+---------+-----------+
-```
-Compared to above, TypeSafe's model produces higher quality answers
 
-| Metric | Jev    | OpenAI | Diff     | % Change |
-|--------|--------|--------|----------|----------|
-| NDCG   | 0.7824 | 0.7297 | +0.0527  | +7.22%   |
-| Recall | 0.7584 | 0.7333 | +0.0251  | +3.42%   |
-| MRR    | 0.8000 | 0.7375 | +0.0625  | +8.47%   |
-| Precision | 0.3425 | 0.3175 | +0.0250 | +7.87% |
+```text
++--------+
+|  count |
+| uint64 |
++--------+
+| 100    |
++--------+
+```
 
-Similar, we can compare latencies:
+## Step 7. Compare the runs
+
+`run_metrics()` calculates the metrics of `retrieval_metrics` for each run in `eval_runs`:
+
+```sql
+SELECT pipeline, run_at, ROUND(ndcg, 4) AS ndcg, ROUND(recall, 4) AS recall, ROUND(mrr, 4) AS mrr, ROUND(precision, 4) AS precision
+FROM run_metrics()
+WHERE k = 10
+ORDER BY run_at;
+```
+
+```text
++------------+----------------------------+---------+---------+---------+-----------+
+|  pipeline  |           run_at           |   ndcg  |  recall |   mrr   | precision |
+|   varchar  |        timestamp[ns]       | float64 | float64 | float64 |  float64  |
++------------+----------------------------+---------+---------+---------+-----------+
+| llm_rerank | 2026-12-03T07:51:14.833812 | 0.7396  | 0.7667  | 0.75    | 0.09      |
+| jev_rerank | 2026-12-03T07:54:34.133005 | 0.7765  | 0.7667  | 0.8     | 0.09      |
++------------+----------------------------+---------+---------+---------+-----------+
+```
+
+Compare the most recent run of each pipeline, for each cutoff:
+
+```sql
+WITH latest AS (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY pipeline, k ORDER BY run_at DESC) AS n
+  FROM run_metrics()
+)
+SELECT j.k,
+       ROUND(j.ndcg, 4) AS jev_ndcg,
+       ROUND(l.ndcg, 4) AS llm_ndcg,
+       ROUND(j.ndcg - l.ndcg, 4) AS ndcg_diff,
+       ROUND(j.recall - l.recall, 4) AS recall_diff,
+       ROUND(j.mrr - l.mrr, 4) AS mrr_diff
+FROM latest j
+JOIN latest l ON l.k = j.k AND l.n = 1 AND l.pipeline = 'llm_rerank'
+WHERE j.n = 1 AND j.pipeline = 'jev_rerank' AND j.k IN (1, 3, 5, 10)
+ORDER BY j.k;
+```
+
+```text
++-------+----------+----------+-----------+-------------+----------+
+|   k   | jev_ndcg | llm_ndcg | ndcg_diff | recall_diff | mrr_diff |
+| int64 |  float64 |  float64 |  float64  |   float64   |  float64 |
++-------+----------+----------+-----------+-------------+----------+
+| 1     | 0.8      | 0.7      | 0.1       | 0.1         | 0.1      |
+| 3     | 0.7765   | 0.7396   | 0.0369    | 0.0         | 0.05     |
+| 5     | 0.7765   | 0.7396   | 0.0369    | -0.0        | 0.05     |
+| 10    | 0.7765   | 0.7396   | 0.0369    | 0.0         | 0.05     |
++-------+----------+----------+-----------+-------------+----------+
+```
+
+TypeSafe's `jev` reranker puts a relevant document first for one more of the 10 queries (nDCG@1 goes from 0.7 to 0.8), and it finds the same relevant documents in the top 10 (recall does not change). With 10 queries, one query moves a mean by 0.1, so evaluate more queries before you make a decision.
+
+The saved runs stay in `eval_runs` after a restart. Save each new pipeline with the same `INSERT INTO`, and the comparison grows with it.
+
+Similar, we can compare latencies. `eval_latency` shows the most recent refresh of `search_results`:
 
 ```sql
 SELECT task, input, start_time, ROUND(duration_ms) AS duration_ms
 FROM eval_latency
 ORDER BY start_time;
 ```
-```
+
+```text
 +----------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------+-------------+
 |         task         |                                                                            input                                                                            |          start_time         | duration_ms |
 |        varchar       |                                                                           varchar                                                                           |     timestamp[ns] (UTC)     |   float64   |
 +----------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------+-------------+
-| acceleration_refresh | search_results                                                                                                                                              | 2026-11-28T01:30:07.502876Z | 2902.0      |
-| rerank               | 0-dimensional biomaterials show inductive properties.                                                                                                       | 2026-11-28T01:30:07.567667Z | 233.0       |
-| rerank               | All hematopoietic stem cells segregate their chromosomes randomly.                                                                                          | 2026-11-28T01:30:07.819270Z | 217.0       |
-| rerank               | Radioiodine treatment of non-toxic multinodular goitre reduces thyroid volume.                                                                              | 2026-11-28T01:30:08.052541Z | 257.0       |
-| rerank               | Rapamycin decreases the concentration of triacylglycerols in fruit flies.                                                                                   | 2026-11-28T01:30:08.330879Z | 226.0       |
-| rerank               | Rapid phosphotransfer rates govern fidelity in two component systems                                                                                        | 2026-11-28T01:30:08.577551Z | 275.0       |
-| rerank               | Rapid up-regulation and higher basal expression of interferon-induced genes increase survival of granule cell neurons that are infected by West Nile virus. | 2026-11-28T01:30:08.872816Z | 341.0       |
-| rerank               | Rapid up-regulation and higher basal expression of interferon-induced genes reduce survival of granule cell neurons that are infected by West Nile virus.   | 2026-11-28T01:30:09.221242Z | 225.0       |
-| rerank               | Recurrent mutations occur frequently within CTCF anchor sites adjacent to oncogenes.                                                                        | 2026-11-28T01:30:09.471800Z | 274.0       |
+| acceleration_refresh | search_results                                                                                                                                              | 2026-12-03T07:54:19.004949Z | 2803.0      |
+| rerank               | 0-dimensional biomaterials show inductive properties.                                                                                                       | 2026-12-03T07:54:19.026267Z | 300.0       |
+| rerank               | All hematopoietic stem cells segregate their chromosomes randomly.                                                                                          | 2026-12-03T07:54:19.349698Z | 249.0       |
+| rerank               | Radioiodine treatment of non-toxic multinodular goitre reduces thyroid volume.                                                                              | 2026-12-03T07:54:19.623250Z | 285.0       |
+| rerank               | Rapamycin decreases the concentration of triacylglycerols in fruit flies.                                                                                   | 2026-12-03T07:54:19.932940Z | 221.0       |
 
-
-... 
+...
 ```
 
-The new, TypeSafe pipeline takes 263.5 ms on average, 45% faster than OpenAI's 486.0 ms.
+## Use in production
+
+This cookbook runs everything in one `spice run`. For a team, put the same parts on separate Spice runtimes:
+
+```text
+ postgres ──▶ corpus spiced ──acceleration snapshots──▶ object store
+ (corpus)     (same spicepod as                              │
+              production search)                             │ bootstrap
+                                                             ▼
+                                      eval runner spiced, one for each pipeline
+                                      (corpus from the snapshot, eval_queries,
+                                       search_results, save_run.py)
+                                                             │ Flight DoPut / INSERT INTO
+                                                             ▼
+                                      results spiced: eval_runs (sink, Cayenne file)
+                                      run_metrics() for CI checks and dashboards
+```
+
+- **Corpus.** One runtime loads the corpus from its source (for example, PostgreSQL) and writes acceleration snapshots. Each eval runner starts from the same snapshot, so that only the pipeline is different between runs.
+- **Runs.** An eval runner refreshes `search_results` and writes them to the results runtime with Flight `DoPut`, as `save_run.py` does. Give the runners an API key with `:rw`, and give other users a read-only key.
+- **Run details.** Add a second `sink` dataset with one row for each run: a run ID, the spicepod commit, the model names, the corpus snapshot and the version of the relevance judgments. Write the same run ID in `eval_runs`. Then you can find why two runs are different.
+- **Checks.** Use all the judged queries, not a sample of 10. Compare two pipelines query by query, and fail a CI check only when the difference is larger than the noise.
 
 ## Clean up
 
@@ -336,3 +473,5 @@ git checkout spicepod.yaml
 - [Rerank](https://spiceai.org/docs/features/search/rerank)
 - [Decisions](https://spiceai.org/docs/features/large-language-models/decisions)
 - [Data acceleration](https://spiceai.org/docs/features/data-acceleration)
+- [Sink data connector](https://spiceai.org/docs/components/data-connectors/sink)
+- [API keys](https://spiceai.org/docs/api/auth)
