@@ -1,6 +1,6 @@
 # MongoDB Change Streams
 
-Works with `v2.0+`
+Works with `v2.4+`
 
 This recipe demonstrates how to stream real-time changes from a MongoDB collection into Spice using [MongoDB Change Streams](https://www.mongodb.com/docs/manual/changeStreams/). Inserts, updates, and deletes propagate automatically to the Spice accelerator — no Debezium or Kafka required.
 

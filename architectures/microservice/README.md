@@ -1,6 +1,6 @@
 # Microservice Deployment Architecture
 
-Works with `v1.0+`
+Works with `v2.4+`
 
 The microservice deployment pattern runs the Spice.ai Runtime as an independent service, optionally with multiple replicas behind a load balancer. This architecture provides scalability and flexibility in serving multiple applications while maintaining high availability.
 

@@ -1,6 +1,6 @@
 # Sidecar Deployment Architecture
 
-Works with `v1.0+`
+Works with `v2.4+`
 
 The sidecar deployment pattern runs the Spice.ai Runtime as a companion container or process alongside the main application on the same host. This architecture provides low-latency access to accelerated data through localhost communication.
 
