@@ -1,0 +1,100 @@
+version: v1
+kind: Spicepod
+name: eval_runs
+
+# Keeps each run of `search_pipeline`, so that runs can be compared in SQL.
+# Import it with `offline_eval`, which gives `search_results` and
+# `relevance_judgments`.
+
+datasets:
+  # One row for each result of each saved run: the rows of `search_results`,
+  # with the name of the pipeline and the time of the save. A `sink` has no
+  # source, so the Cayenne file holds all of its data. Its schema comes from
+  # its first write (see `save_run.py`). `refresh_mode: append` makes Spice
+  # record that schema, so the table is there again after a restart.
+  - from: sink
+    name: eval_runs
+    access: read_write
+    time_column: run_at
+    acceleration:
+      enabled: true
+      engine: cayenne
+      mode: file
+      refresh_mode: append
+
+functions:
+  # Mean metrics for each saved run in `eval_runs` and each cutoff k = 1..10:
+  # the same metrics as the `retrieval_metrics` view. It is a table function,
+  # not a view, because it finds `eval_runs` only when it is called. A view
+  # waits at most one minute at startup for its tables, and `eval_runs` does
+  # not exist until the first run is saved.
+  - name: run_metrics
+    from: sql
+    kind: table
+    volatility: stable
+    signature:
+      args: []
+      returns:
+        - { name: pipeline, type: utf8 }
+        - { name: run_at, type: "timestamp(ns)" }
+        - { name: k, type: int64 }
+        - { name: ndcg, type: float64 }
+        - { name: recall, type: float64 }
+        - { name: mrr, type: float64 }
+        - { name: precision, type: float64 }
+        - { name: queries, type: int64 }
+    body: |
+      WITH cutoffs AS (
+        SELECT unnest(range(1, 11)) AS k
+      ),
+      runs AS (
+        SELECT DISTINCT pipeline, run_at FROM eval_runs
+      ),
+      graded_results AS (
+        SELECT r.pipeline, r.run_at, r.query_id, r.rank, COALESCE(j.grade, 0.0) AS grade
+        FROM eval_runs r
+        LEFT JOIN relevance_judgments j
+          ON j.query_id = r.query_id AND j.corpus_id = r.corpus_id
+      ),
+      ideal_ranking AS (
+        SELECT query_id, grade,
+               ROW_NUMBER() OVER (PARTITION BY query_id ORDER BY grade DESC) AS rank
+        FROM relevance_judgments
+      ),
+      ideal AS (
+        SELECT c.k, i.query_id,
+               SUM(CASE WHEN i.rank <= c.k THEN i.grade / log2(i.rank + 1) ELSE 0.0 END) AS idcg,
+               SUM(CASE WHEN i.grade > 0 THEN 1 ELSE 0 END) AS relevant
+        FROM cutoffs c CROSS JOIN ideal_ranking i
+        GROUP BY c.k, i.query_id
+      ),
+      actual AS (
+        SELECT g.pipeline, g.run_at, c.k, g.query_id,
+               SUM(g.grade / log2(g.rank + 1)) AS dcg,
+               SUM(CASE WHEN g.grade > 0 THEN 1 ELSE 0 END) AS hits,
+               MIN(CASE WHEN g.grade > 0 THEN g.rank END) AS first_hit_rank
+        FROM cutoffs c
+        JOIN graded_results g ON g.rank <= c.k
+        GROUP BY g.pipeline, g.run_at, c.k, g.query_id
+      ),
+      query_metrics AS (
+        SELECT u.pipeline, u.run_at, i.k, i.query_id,
+               CASE WHEN i.idcg = 0 THEN 0.0 ELSE COALESCE(a.dcg, 0.0) / i.idcg END AS ndcg,
+               CASE WHEN i.relevant = 0 THEN 0.0
+                    ELSE CAST(COALESCE(a.hits, 0) AS DOUBLE) / i.relevant END AS recall,
+               COALESCE(1.0 / a.first_hit_rank, 0.0) AS mrr,
+               CAST(COALESCE(a.hits, 0) AS DOUBLE) / i.k AS precision
+        FROM runs u
+        CROSS JOIN ideal i
+        LEFT JOIN actual a
+          ON a.pipeline = u.pipeline AND a.run_at = u.run_at
+         AND a.query_id = i.query_id AND a.k = i.k
+      )
+      SELECT pipeline, run_at, k,
+             AVG(ndcg) AS ndcg,
+             AVG(recall) AS recall,
+             AVG(mrr) AS mrr,
+             AVG(precision) AS precision,
+             COUNT(*) AS queries
+      FROM query_metrics
+      GROUP BY pipeline, run_at, k
