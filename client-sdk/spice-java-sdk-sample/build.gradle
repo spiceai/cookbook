@@ -5,13 +5,23 @@ plugins {
 group = 'ai.spice.example'
 version = '1.0-SNAPSHOT'
 
+// Maven Central only: mavenLocal() makes resolution depend on the contents of ~/.m2,
+// and then gradle.lockfile and gradle/verification-metadata.xml cannot match on all machines.
 repositories {
-    mavenLocal()
     mavenCentral()
 }
 
 dependencies {
     implementation 'ai.spice:spiceai:0.8.1'
+}
+
+// Resolve each configuration only to the versions in gradle.lockfile, and check each
+// artifact against the SHA-256 checksums in gradle/verification-metadata.xml.
+// After a dependency change, regenerate both files with:
+//   gradle -g "$(mktemp -d)" --write-verification-metadata sha256 dependencies --write-locks
+// The empty Gradle home makes Gradle record every downloaded file, including parent POMs.
+dependencyLocking {
+    lockAllConfigurations()
 }
 
 application {

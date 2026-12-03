@@ -1,6 +1,7 @@
 /target/
 /.gradle/
 /build/
-/gradle/
+/gradle/*
+!/gradle/verification-metadata.xml
 /gradlew
 /gradlew.bat

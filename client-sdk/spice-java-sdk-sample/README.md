@@ -152,6 +152,13 @@ VendorID        tpep_pickup_datetime    fare_amount
 2       2024-01-02T14:54:39     8.6
 ```
 
+## Dependency locks
+
+The build fails if a dependency is different from its lock file.
+
+- Maven: `lockfile.json` records each dependency and build plugin with its SHA-256 checksum. After you change `pom.xml`, run `mvn io.github.chains-project:maven-lockfile:5.19.0:generate`.
+- Gradle: `gradle.lockfile` records the dependency versions, and `gradle/verification-metadata.xml` records their SHA-256 checksums. After you change `build.gradle`, run `gradle -g "$(mktemp -d)" --write-verification-metadata sha256 dependencies --write-locks`. The empty Gradle home (`-g`) makes Gradle download, and record, every file; with a populated cache, some parent POMs are not recorded.
+
 ## Links
 
 - [Spice Java SDK](https://github.com/spiceai/spice-java)

@@ -57,6 +57,10 @@ addon8
 addon10
 ```
 
+## Dependency lock
+
+`lockfile.json` records each dependency and build plugin with its SHA-256 checksum. The build fails if a dependency is different from the lock file. After you change `pom.xml`, run `mvn io.github.chains-project:maven-lockfile:5.19.0:generate`.
+
 ## Learn more
 
 - [Spice OSS Documentation](https://docs.spiceai.org/)

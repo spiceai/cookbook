@@ -1,0 +1,71 @@
+name: Java lock files
+
+# Fails when a Java sample resolves a dependency that is not in its lock file,
+# or when an artifact checksum does not match.
+on:
+  pull_request:
+    paths:
+      - 'client-sdk/spice-java-sdk-sample/**'
+      - 'clients/java/**'
+      - '.github/workflows/java-lockfiles.yml'
+  push:
+    branches:
+      - trunk
+    paths:
+      - 'client-sdk/spice-java-sdk-sample/**'
+      - 'clients/java/**'
+      - '.github/workflows/java-lockfiles.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  maven:
+    name: Maven lockfile.json (${{ matrix.dir }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir:
+          - client-sdk/spice-java-sdk-sample
+          - clients/java
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      # The maven-lockfile validate goal is bound to the validate phase in each pom.xml.
+      - name: Validate lockfile.json
+        working-directory: ${{ matrix.dir }}
+        run: mvn -B --no-transfer-progress validate
+
+  gradle:
+    name: Gradle gradle.lockfile (client-sdk/spice-java-sdk-sample)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: '9.9.1'
+
+      # Dependency locking and gradle/verification-metadata.xml apply when the build
+      # resolves dependencies; the dependencies report does not enforce checksums.
+      - name: Build with locked dependencies
+        working-directory: client-sdk/spice-java-sdk-sample
+        run: gradle --no-daemon build
