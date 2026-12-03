@@ -10,9 +10,6 @@ datasets:
       mongodb_unnest_depth: 1
     acceleration:
       enabled: true
-      engine: duckdb
       mode: file
       refresh_mode: changes
       primary_key: _id
-      on_conflict:
-        _id: upsert

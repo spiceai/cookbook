@@ -157,7 +157,7 @@ from S3 (millions of rows can take 10-60+ seconds).
 
 **Note:** Hot-reload of `spicepod.yaml` only works with `spice run`, not with
 `spiced` directly. If a recipe requires editing `spicepod.yaml` mid-run (like
-`sqlite/accelerator`), either use `spice run` or restart `spiced` after the edit.
+`views`), either use `spice run` or restart `spiced` after the edit.
 
 ### Monitoring data loads
 
