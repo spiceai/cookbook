@@ -21,10 +21,6 @@ Navigate to the [Azure OpenAI Model Deployment](https://ai.azure.com/resource/de
 
 Use the model name as the deployment name, or change `azure_deployment_name` in `spicepod.yaml` to match your deployment.
 
-Note: Other chat models can be used if they are available in your region. Update `from` and `azure_deployment_name` in `spicepod.yaml` to match. `gpt-4o-mini` and `gpt-4.1-mini` are deprecated on Azure, and new customers cannot deploy them. Check the [Azure OpenAI model retirement schedule](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) before you select a model.
-
-GPT-5 series models are reasoning models. They accept only `max_completion_tokens`, not `max_tokens`. The `azure_api_version` must be `2024-09-01-preview` or later (`2025-04-01-preview` in this recipe), and Spice must be `v2.5` or later. Earlier Spice versions send `max_tokens` to Azure, and the model does not load.
-
 ## Clone cookbook repo, populate `.env` and Configure Spicepod
 
 Clone this cookbook repo locally:
