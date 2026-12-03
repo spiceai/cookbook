@@ -14,7 +14,7 @@ name: offline_eval
 #     for the top 10 rows of `corpus`.
 
 views:
-  # The queries to evaluate: a fixed sample of 20 judged queries. Each query costs
+  # The queries to evaluate: a fixed sample of 10 judged queries. Each query costs
   # one or more model calls, so a sample keeps an eval fast and cheap. The LIMIT
   # is applied here, before `search_results` calls `search_pipeline`.
   - name: eval_queries
