@@ -32,18 +32,18 @@ spice add spiceai/tpch
 Observe the Spice runtime terminal for cache initialization. Example output:
 
 ```bash
-2026-08-13T12:05:35.255688Z  INFO runtime::init::caching: Initialized sql results cache; max size: 128.00 MiB, item ttl: 1s, hashing algorithm: XXH3, encoding: none
-2026-08-13T12:06:15.025355Z  INFO runtime::init::dataset: Dataset tpch.customer registered (s3://spiceai-demo-datasets/tpch/customer/), acceleration (duckdb), results cache enabled. duration_ms=29
-2026-08-13T12:06:16.247663Z  INFO runtime::init::dataset: Dataset tpch.lineitem registered (s3://spiceai-demo-datasets/tpch/lineitem/), acceleration (duckdb), results cache enabled. duration_ms=2
-2026-08-13T12:06:17.029597Z  INFO runtime::init::dataset: Dataset tpch.nation registered (s3://spiceai-demo-datasets/tpch/nation/), acceleration (duckdb), results cache enabled. duration_ms=5
-2026-08-13T12:06:18.168273Z  INFO runtime::init::dataset: Dataset tpch.orders registered (s3://spiceai-demo-datasets/tpch/orders/), acceleration (duckdb), results cache enabled. duration_ms=2
-2026-08-13T12:06:19.339153Z  INFO runtime::init::dataset: Dataset tpch.part registered (s3://spiceai-demo-datasets/tpch/part/), acceleration (duckdb), results cache enabled. duration_ms=2
-2026-08-13T12:06:20.452807Z  INFO runtime::init::dataset: Dataset tpch.partsupp registered (s3://spiceai-demo-datasets/tpch/partsupp/), acceleration (duckdb), results cache enabled. duration_ms=2
-2026-08-13T12:06:21.209175Z  INFO runtime::init::dataset: Dataset tpch.region registered (s3://spiceai-demo-datasets/tpch/region/), acceleration (duckdb), results cache enabled. duration_ms=1
-2026-08-13T12:06:22.259362Z  INFO runtime::init::dataset: Dataset tpch.supplier registered (s3://spiceai-demo-datasets/tpch/supplier/), acceleration (duckdb), results cache enabled. duration_ms=2
+2026-12-07T10:09:03.762135Z  INFO runtime::init::caching: Initialized sql results cache; max size: 128.00 MiB, item ttl: 1s, hashing algorithm: XXH3, encoding: none
+2026-12-07T10:09:10.354899Z  INFO runtime::init::dataset: Dataset tpch.region registered (s3://spiceai-demo-datasets/tpch/region/), acceleration (cayenne), results cache enabled. duration_ms=2
+2026-12-07T10:09:10.385126Z  INFO runtime::init::dataset: Dataset tpch.nation registered (s3://spiceai-demo-datasets/tpch/nation/), acceleration (cayenne), results cache enabled. duration_ms=56
+2026-12-07T10:09:10.650887Z  INFO runtime::init::dataset: Dataset tpch.supplier registered (s3://spiceai-demo-datasets/tpch/supplier/), acceleration (cayenne), results cache enabled. duration_ms=1
+2026-12-07T10:09:10.677125Z  INFO runtime::init::dataset: Dataset tpch.orders registered (s3://spiceai-demo-datasets/tpch/orders/), acceleration (cayenne), results cache enabled. duration_ms=1
+2026-12-07T10:09:10.706806Z  INFO runtime::init::dataset: Dataset tpch.partsupp registered (s3://spiceai-demo-datasets/tpch/partsupp/), acceleration (cayenne), results cache enabled. duration_ms=1
+2026-12-07T10:09:10.715069Z  INFO runtime::init::dataset: Dataset tpch.part registered (s3://spiceai-demo-datasets/tpch/part/), acceleration (cayenne), results cache enabled. duration_ms=1
+2026-12-07T10:09:10.752093Z  INFO runtime::init::dataset: Dataset tpch.customer registered (s3://spiceai-demo-datasets/tpch/customer/), acceleration (cayenne), results cache enabled. duration_ms=1
+2026-12-07T10:09:10.822118Z  INFO runtime::init::dataset: Dataset tpch.lineitem registered (s3://spiceai-demo-datasets/tpch/lineitem/), acceleration (cayenne), results cache enabled. duration_ms=1
 ```
 
-The `spiceai/tpch` Spicepod registers its datasets under the `tpch` schema (`tpch.lineitem`, `tpch.nation`, …) and accelerates them with DuckDB, which is why each line reports `acceleration (duckdb)`.
+The `spiceai/tpch` Spicepod registers its datasets under the `tpch` schema (`tpch.lineitem`, `tpch.nation`, …) and enables acceleration without naming an engine, so Spice accelerates them with its default engine, [Cayenne](https://spiceai.org/docs/components/data-accelerators/cayenne). That is why each line reports `acceleration (cayenne)`.
 
 Notice the following line confirming the default cache configuration with cached items expiration time of 1 second is loaded.
 
@@ -93,15 +93,15 @@ spice run
 Verify the following output is shown in the Spice runtime terminal, confirming that the updated in-memory caching settings (`Initialized sql results cache; max size: 128.00 MiB, item ttl: 300s`) were applied:
 
 ```bash
-2026-08-13T12:08:09.299303Z  INFO runtime::init::caching: Initialized sql results cache; max size: 128.00 MiB, item ttl: 300s, hashing algorithm: XXH3, encoding: none
-2026-08-13T12:08:47.417382Z  INFO runtime::init::dataset: Dataset tpch.region registered (s3://spiceai-demo-datasets/tpch/region/), acceleration (duckdb), results cache enabled. duration_ms=1
-2026-08-13T12:08:47.421355Z  INFO runtime::init::dataset: Dataset tpch.nation registered (s3://spiceai-demo-datasets/tpch/nation/), acceleration (duckdb), results cache enabled. duration_ms=5
-2026-08-13T12:08:47.422105Z  INFO runtime::init::dataset: Dataset tpch.supplier registered (s3://spiceai-demo-datasets/tpch/supplier/), acceleration (duckdb), results cache enabled. duration_ms=2
-2026-08-13T12:08:47.424512Z  INFO runtime::init::dataset: Dataset tpch.orders registered (s3://spiceai-demo-datasets/tpch/orders/), acceleration (duckdb), results cache enabled. duration_ms=2
-2026-08-13T12:08:47.426894Z  INFO runtime::init::dataset: Dataset tpch.partsupp registered (s3://spiceai-demo-datasets/tpch/partsupp/), acceleration (duckdb), results cache enabled. duration_ms=2
-2026-08-13T12:08:47.556150Z  INFO runtime::init::dataset: Dataset tpch.part registered (s3://spiceai-demo-datasets/tpch/part/), acceleration (duckdb), results cache enabled. duration_ms=2
-2026-08-13T12:08:47.595436Z  INFO runtime::init::dataset: Dataset tpch.lineitem registered (s3://spiceai-demo-datasets/tpch/lineitem/), acceleration (duckdb), results cache enabled. duration_ms=2
-2026-08-13T12:08:47.734620Z  INFO runtime::init::dataset: Dataset tpch.customer registered (s3://spiceai-demo-datasets/tpch/customer/), acceleration (duckdb), results cache enabled. duration_ms=29
+2026-12-07T10:09:22.154082Z  INFO runtime::init::caching: Initialized sql results cache; max size: 128.00 MiB, item ttl: 300s, hashing algorithm: XXH3, encoding: none
+2026-12-07T10:09:23.071688Z  INFO runtime::init::dataset: Dataset tpch.nation registered (s3://spiceai-demo-datasets/tpch/nation/), acceleration (cayenne), results cache enabled. duration_ms=1
+2026-12-07T10:09:23.113900Z  INFO runtime::init::dataset: Dataset tpch.region registered (s3://spiceai-demo-datasets/tpch/region/), acceleration (cayenne), results cache enabled. duration_ms=48
+2026-12-07T10:09:23.354151Z  INFO runtime::init::dataset: Dataset tpch.supplier registered (s3://spiceai-demo-datasets/tpch/supplier/), acceleration (cayenne), results cache enabled. duration_ms=1
+2026-12-07T10:09:23.355431Z  INFO runtime::init::dataset: Dataset tpch.lineitem registered (s3://spiceai-demo-datasets/tpch/lineitem/), acceleration (cayenne), results cache enabled. duration_ms=2
+2026-12-07T10:09:23.358634Z  INFO runtime::init::dataset: Dataset tpch.customer registered (s3://spiceai-demo-datasets/tpch/customer/), acceleration (cayenne), results cache enabled. duration_ms=1
+2026-12-07T10:09:23.362722Z  INFO runtime::init::dataset: Dataset tpch.orders registered (s3://spiceai-demo-datasets/tpch/orders/), acceleration (cayenne), results cache enabled. duration_ms=1
+2026-12-07T10:09:23.364827Z  INFO runtime::init::dataset: Dataset tpch.partsupp registered (s3://spiceai-demo-datasets/tpch/partsupp/), acceleration (cayenne), results cache enabled. duration_ms=2
+2026-12-07T10:09:23.368627Z  INFO runtime::init::dataset: Dataset tpch.part registered (s3://spiceai-demo-datasets/tpch/part/), acceleration (cayenne), results cache enabled. duration_ms=0
 ```
 
 ## Step 4: Run Queries
@@ -171,7 +171,7 @@ Execute the same query again and observe a significant reduction in query execut
 Time: 0.000634666 seconds. 4 rows (cached).
 ```
 
-> **Note:** Because `spiceai/tpch` accelerates its datasets locally with DuckDB, the first (uncached) run already completes in well under a second. The cached run is still an order of magnitude faster, as the result is returned without planning or executing the query.
+> **Note:** Because `spiceai/tpch` accelerates its datasets locally with Cayenne, the first (uncached) run already completes in well under a second. The cached run is still an order of magnitude faster, as the result is returned without planning or executing the query.
 
 The cached result will expire 5 minutes after the initial query execution.
 
@@ -200,15 +200,15 @@ spice run
 Observe the Spice runtime terminal for cache initialization. Example output:
 
 ```console
-2026-08-13T12:10:12.236524Z  INFO runtime::init::caching: Initialized sql results cache; max size: 128.00 MiB, item ttl: 300s, hashing algorithm: Ahash, encoding: none
-2026-08-13T12:10:51.184227Z  INFO runtime::init::dataset: Dataset tpch.customer registered (s3://spiceai-demo-datasets/tpch/customer/), acceleration (duckdb), results cache enabled. duration_ms=29
-2026-08-13T12:10:52.402518Z  INFO runtime::init::dataset: Dataset tpch.lineitem registered (s3://spiceai-demo-datasets/tpch/lineitem/), acceleration (duckdb), results cache enabled. duration_ms=2
-2026-08-13T12:10:53.188403Z  INFO runtime::init::dataset: Dataset tpch.nation registered (s3://spiceai-demo-datasets/tpch/nation/), acceleration (duckdb), results cache enabled. duration_ms=5
-2026-08-13T12:10:54.327196Z  INFO runtime::init::dataset: Dataset tpch.orders registered (s3://spiceai-demo-datasets/tpch/orders/), acceleration (duckdb), results cache enabled. duration_ms=2
-2026-08-13T12:10:55.498104Z  INFO runtime::init::dataset: Dataset tpch.part registered (s3://spiceai-demo-datasets/tpch/part/), acceleration (duckdb), results cache enabled. duration_ms=2
-2026-08-13T12:10:56.611758Z  INFO runtime::init::dataset: Dataset tpch.partsupp registered (s3://spiceai-demo-datasets/tpch/partsupp/), acceleration (duckdb), results cache enabled. duration_ms=2
-2026-08-13T12:10:57.368126Z  INFO runtime::init::dataset: Dataset tpch.region registered (s3://spiceai-demo-datasets/tpch/region/), acceleration (duckdb), results cache enabled. duration_ms=1
-2026-08-13T12:10:58.418313Z  INFO runtime::init::dataset: Dataset tpch.supplier registered (s3://spiceai-demo-datasets/tpch/supplier/), acceleration (duckdb), results cache enabled. duration_ms=2
+2026-12-07T10:09:43.415950Z  INFO runtime::init::caching: Initialized sql results cache; max size: 128.00 MiB, item ttl: 300s, hashing algorithm: Ahash, encoding: none
+2026-12-07T10:09:48.402107Z  INFO runtime::init::dataset: Dataset tpch.region registered (s3://spiceai-demo-datasets/tpch/region/), acceleration (cayenne), results cache enabled. duration_ms=1
+2026-12-07T10:09:48.440190Z  INFO runtime::init::dataset: Dataset tpch.nation registered (s3://spiceai-demo-datasets/tpch/nation/), acceleration (cayenne), results cache enabled. duration_ms=49
+2026-12-07T10:09:48.654826Z  INFO runtime::init::dataset: Dataset tpch.lineitem registered (s3://spiceai-demo-datasets/tpch/lineitem/), acceleration (cayenne), results cache enabled. duration_ms=1
+2026-12-07T10:09:48.670129Z  INFO runtime::init::dataset: Dataset tpch.partsupp registered (s3://spiceai-demo-datasets/tpch/partsupp/), acceleration (cayenne), results cache enabled. duration_ms=1
+2026-12-07T10:09:48.675021Z  INFO runtime::init::dataset: Dataset tpch.supplier registered (s3://spiceai-demo-datasets/tpch/supplier/), acceleration (cayenne), results cache enabled. duration_ms=1
+2026-12-07T10:09:48.678058Z  INFO runtime::init::dataset: Dataset tpch.orders registered (s3://spiceai-demo-datasets/tpch/orders/), acceleration (cayenne), results cache enabled. duration_ms=0
+2026-12-07T10:09:48.704502Z  INFO runtime::init::dataset: Dataset tpch.part registered (s3://spiceai-demo-datasets/tpch/part/), acceleration (cayenne), results cache enabled. duration_ms=1
+2026-12-07T10:09:48.737044Z  INFO runtime::init::dataset: Dataset tpch.customer registered (s3://spiceai-demo-datasets/tpch/customer/), acceleration (cayenne), results cache enabled. duration_ms=1
 ```
 
 For more information about selecting an appropriate hashing algorithm, refer to the [Results Caching Documentation](https://docs.spiceai.org/features/caching)
