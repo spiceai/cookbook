@@ -2,6 +2,8 @@
 
 Works with `v2.0+`
 
+> **Note:** Distributed query requires Spice v2.0 or later. This recipe's `spicepod.yaml` uses `runtime.state.location`, added in `v2.4`. On `v2.0`–`v2.3`, set `runtime.scheduler.state_location: file:///tmp/spice-cluster` instead; `v2.4` still accepts that setting but logs a deprecation warning.
+
 This recipe demonstrates how to run Spice.ai OSS in a distributed mode, for maximum performance in queries on large datasets across multiple nodes. It shows how to:
 
 - Generate mTLS certificates for development environments
@@ -60,8 +62,8 @@ kind: Spicepod
 name: distributed-query
 
 runtime:
-  scheduler:
-    state_location: file:///tmp/spice-cluster
+  state:
+    location: file:///tmp/spice-cluster/
 
 datasets:
   - from: s3://spice-datasets-gjezag77s0hu/hive_partitioned_data/
@@ -73,26 +75,37 @@ datasets:
 The Spice scheduler will now start:
 
 ```console
-2026-08-02T12:08:34.498489Z  INFO spiced: Starting runtime v2.1.2+models
-2026-08-02T12:08:34.500314Z  INFO runtime::cluster::pki: Cluster mTLS configured with CA CN=Spice.ai CLI Root CA - DO NOT USE IN PRODUCTION, OU=unknown and node certificate CN scheduler1
-2026-08-02T12:08:34.501762Z  INFO runtime::init::caching: Initialized sql results cache; max size: 128.00 MiB, item ttl: 1s, hashing algorithm: XXH3, encoding: none
-2026-08-02T12:08:34.501811Z  INFO runtime::init::caching: Initialized search results cache; max size: 128.00 MiB, item ttl: 1s, engine: Moka
-2026-08-02T12:08:34.501832Z  INFO runtime::init::caching: Initialized embeddings cache; max size: 128.00 MiB, item ttl: 1s, engine: Moka
-2026-08-02T12:08:34.503488Z  INFO runtime::cluster: Scheduler using shared object-store job state state_location=file:///tmp/spice-cluster
-2026-08-02T12:08:34.503505Z  INFO runtime::init::task_history: Task history enabled: retention_period=28800s, retention_check_interval=900s
-2026-08-02T12:08:34.503592Z  INFO runtime::init::dataset: Dataset data initializing...
-2026-08-02T12:08:34.503770Z  INFO runtime::cluster: Starting Ballista scheduler on 127.0.0.1:50052 (shuffle_format=arrow_ipc, shuffle_location=disk (temp_directory))
-2026-08-02T12:08:34.503790Z  INFO ballista_scheduler::scheduler_process: Starting Scheduler grpc server with task scheduling policy of PullStaged
-2026-08-02T12:08:34.503818Z  INFO ballista_scheduler::scheduler_server::query_stage_scheduler: Starting QueryStageScheduler
-2026-08-02T12:08:34.503839Z  INFO ballista_core::event_loop: Starting the event loop query_stage
-2026-08-02T12:08:34.503958Z  INFO runtime::cluster::servers: Cluster mTLS enabled for internal cluster server
-2026-08-02T12:08:34.504057Z  INFO runtime::cluster::scheduler_registry: Initialized async SQL jobs API with state location: file:///tmp/spice-cluster
-2026-08-02T12:08:34.504088Z  INFO runtime::cluster::servers: Spice Runtime internal cluster server listening on 127.0.0.1:50052
-2026-08-02T12:08:34.504479Z  INFO runtime::flight: Spice Runtime Flight listening on 127.0.0.1:50051
-2026-08-02T12:08:34.504962Z  INFO runtime::http: Spice Runtime HTTP listening on 127.0.0.1:8090
-2026-08-02T12:08:39.554871Z  INFO runtime::init::dataset: Dataset data registered (s3://spice-datasets-gjezag77s0hu/hive_partitioned_data/), results cache enabled. duration_ms=0
-2026-08-02T12:08:39.658898Z  INFO runtime: All components are loaded. Spice runtime is ready!
+2026-12-07T10:17:55.387270Z  INFO spiced: Starting runtime v2.4.3+models.metal
+...
+2026-12-07T10:17:55.389008Z  INFO runtime::cluster::pki: Cluster mTLS configured with CA CN=Spice.ai CLI Root CA - DO NOT USE IN PRODUCTION, OU=unknown and node certificate CN scheduler1
+2026-12-07T10:17:55.390360Z  INFO runtime::init::caching: Initialized sql results cache; max size: 128.00 MiB, item ttl: 1s, hashing algorithm: XXH3, encoding: none
+2026-12-07T10:17:55.390393Z  INFO runtime::init::caching: Initialized search results cache; max size: 128.00 MiB, item ttl: 1s, shards: 16
+2026-12-07T10:17:55.390405Z  INFO runtime::init::caching: Initialized embeddings cache; max size: 128.00 MiB, item ttl: 1s, shards: 16
+...
+2026-12-07T10:17:55.392472Z  INFO runtime::cluster: Scheduler using shared object-store job state state_location=file:///tmp/spice-cluster/
+2026-12-07T10:17:55.392585Z  INFO runtime::cluster: Starting Ballista scheduler on 127.0.0.1:50052 (shuffle_format=arrow_ipc, shuffle_location=disk (temp_directory))
+2026-12-07T10:17:55.392603Z  INFO ballista_scheduler::scheduler_process: Starting Scheduler grpc server with task scheduling policy of PullStaged
+2026-12-07T10:17:55.392641Z  INFO ballista_scheduler::scheduler_server: Scheduler id: 84ef2f82-b031-4309-a9d6-7abae73df83d
+2026-12-07T10:17:55.392648Z  INFO ballista_scheduler::scheduler_server: Scheduler callback endpoint: localhost:50052
+2026-12-07T10:17:55.392683Z  INFO ballista_scheduler::scheduler_server::query_stage_scheduler: Starting QueryStageScheduler
+2026-12-07T10:17:55.392708Z  INFO ballista_core::event_loop: Starting the event loop query_stage
+2026-12-07T10:17:55.392762Z  INFO runtime::cluster::partition::scheduler_task: Deferring first partition assignment cycle to let executors connect delay_ms=30000
+2026-12-07T10:17:55.392796Z  INFO runtime::cluster::servers: Cluster mTLS enabled for internal cluster server
+2026-12-07T10:17:55.392844Z  INFO runtime::init::task_history: Task history enabled: retention_period=28800s, retention_check_interval=900s
+2026-12-07T10:17:55.392863Z  INFO runtime::cluster::scheduler_registry: Initialized async SQL jobs API with state location: file:///tmp/spice-cluster/
+2026-12-07T10:17:55.392873Z  INFO runtime::init::dataset: Loading datasets: 1 tasks dispatched, 0 skipped at accelerator init (of 1 total; localpod datasets may be chained).
+2026-12-07T10:17:55.392947Z  INFO runtime::init::dataset: Dataset data initializing...
+2026-12-07T10:17:55.392980Z  INFO runtime::cluster::servers: Spice Runtime internal cluster server listening on 127.0.0.1:50052
+2026-12-07T10:17:55.395773Z  INFO runtime::state_location: Shared state location 'file:///tmp/spice-cluster/' enforces conditional writes and holds state for the cluster scheduler.
+2026-12-07T10:17:55.397012Z  INFO runtime::cluster::scheduler_registry: Scheduler membership updated; added=1, removed=0
+2026-12-07T10:17:55.592797Z  INFO runtime::flight: Spice Runtime Flight listening on 127.0.0.1:50051
+...
+2026-12-07T10:17:55.593139Z  INFO runtime::http: Spice Runtime HTTP listening on 127.0.0.1:8090
+2026-12-07T10:18:00.374826Z  INFO runtime::init::dataset: Dataset data registered (s3://spice-datasets-gjezag77s0hu/hive_partitioned_data/), results cache enabled. duration_ms=0
+2026-12-07T10:18:00.478030Z  INFO runtime: All components are loaded. Spice runtime is ready!
 ```
+
+The elided lines report the CPU and memory budgets the runtime derives for this host, so their values differ from machine to machine.
 
 ### Step 4: Start the Spice Executor
 
@@ -195,7 +208,7 @@ job, and the executor receiving and executing its tasks:
 
 ### Step 6: Add a Second Executor on the Same Host
 
-Spice `v2.5+` identifies each scheduler and executor in a cluster by the `SPICE_INSTANCE_ID` environment variable. When it is not set, the identity is the host name, so two executors, or two schedulers, on one host must each set a distinct `SPICE_INSTANCE_ID`. Earlier versions do not use `SPICE_INSTANCE_ID` in a cluster, and the commands below work with them too.
+Spice `v2.4+` identifies each scheduler and executor in a cluster by the `SPICE_INSTANCE_ID` environment variable. When it is not set, the identity is the host name, so two executors, or two schedulers, on one host must each set a distinct `SPICE_INSTANCE_ID`. Earlier versions do not use `SPICE_INSTANCE_ID` in a cluster, and the commands below work with them too.
 
 The executor from Step 4 uses the host name as its identity. To add a second executor, open a new terminal window, change directory back to the distributed query cookbook, and create a certificate and a directory for it:
 
@@ -220,13 +233,13 @@ SPICE_INSTANCE_ID=executor2 ~/.spice/bin/spiced --role executor \
 The scheduler logs that the cluster has two executors:
 
 ```console
-2026-10-15T08:01:27.997029Z  INFO runtime::cluster: Cluster executor slots updated executor_count=2 total_slots=32
+2026-12-07T10:18:16.395488Z  INFO runtime::cluster: Cluster executor slots updated executor_count=2 total_slots=36
 ```
 
 Queries from Step 5 now run tasks on both executors. When two executors share an identity, the scheduler logs this error and sends tasks to only one of them:
 
 ```console
-2026-10-15T07:58:37.005725Z ERROR runtime::cluster::service: Another running instance uses SPICE_INSTANCE_ID 'my-host' at state location 'file:///tmp/spice-cluster'. Give each instance its own SPICE_INSTANCE_ID (for example the pod name).
+2026-12-07T10:18:31.579491Z ERROR runtime::cluster::service: Another running instance uses SPICE_INSTANCE_ID 'my-host' at state location 'file:///tmp/spice-cluster/'. Give each instance its own SPICE_INSTANCE_ID (for example the pod name).
 ```
 
 To recover, stop both executors and start them again as shown in Step 4 and in this step.
