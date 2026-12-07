@@ -12,13 +12,13 @@ embeddings:
       azure_api_key: ${ secrets:SPICE_AZURE_API_KEY }
 
 models:
-  - from: azure:gpt-4o-mini
+  - from: azure:gpt-5.4-mini
     name: chat-model
     params:
       tools: auto
       endpoint: ${ secrets:SPICE_AZURE_AI_ENDPOINT }
-      azure_api_version: 2024-08-01-preview
-      azure_deployment_name: gpt-4o-mini
+      azure_api_version: 2025-04-01-preview
+      azure_deployment_name: gpt-5.4-mini
       azure_api_key: ${ secrets:SPICE_AZURE_API_KEY }
       system_prompt: |
         Use the SQL tool when:

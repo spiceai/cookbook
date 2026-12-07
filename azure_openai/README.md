@@ -1,6 +1,6 @@
 # Azure OpenAI Models
 
-Works with `v1.0+`
+Works with `v2.5+`
 
 This recipe demonstrates how to use Azure OpenAI models for vector-based search and chat functionalities with structured (taxi trips) and unstructured GitHub data.
 
@@ -14,10 +14,12 @@ To reduce GitHub API requests and Azure embedding usage, the sample accelerates 
 
 Navigate to the [Azure OpenAI Model Deployment](https://ai.azure.com/resource/deployments) page and deploy the following base models:
 
-- `text-embedding-3-small`: Model for embeddings creation for vector similarity search.
-- `gpt-4o-mini`: LLM chat model.
+| Model | Version | Deployment type | Purpose |
+| --- | --- | --- | --- |
+| `text-embedding-3-small` | `1` | Global Standard or Standard, where your region offers it | Embeddings for vector similarity search. |
+| `gpt-5.4-mini` | `2026-03-17` | Global Standard | LLM chat model. |
 
-Note: Other models can be used if available. Update `spicepod.yaml` to match the model name.
+Use the model name as the deployment name, or change `azure_deployment_name` in `spicepod.yaml` to match your deployment.
 
 ## Clone cookbook repo, populate `.env` and Configure Spicepod
 
@@ -47,13 +49,13 @@ embeddings:
       azure_api_key: ${ secrets:SPICE_AZURE_API_KEY }
 
 models:
-  - from: azure:gpt-4o-mini
+  - from: azure:gpt-5.4-mini
     name: chat-model
     params:
       tools: auto
       endpoint: ${ secrets:SPICE_AZURE_AI_ENDPOINT }
-      azure_api_version: 2024-08-01-preview
-      azure_deployment_name: gpt-4o-mini
+      azure_api_version: 2025-04-01-preview
+      azure_deployment_name: gpt-5.4-mini
       azure_api_key: ${ secrets:SPICE_AZURE_API_KEY }
 ```
 
