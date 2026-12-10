@@ -12,6 +12,8 @@ name: offline_evals
 #   - the eval views.
 
 runtime:
+  allowed_hosts:
+    - spicepod-offline-evals.spiceai-26314.svc.cluster.local
   task_history:
     enabled: true
     captured_output: truncated
