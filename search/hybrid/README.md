@@ -23,7 +23,7 @@ Install `websocat` and set up Python:
 brew install websocat
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install --require-hashes -r requirements.txt
 ```
 
 ## Step 2. Preview and capture data

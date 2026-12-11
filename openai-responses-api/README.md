@@ -255,7 +255,7 @@ source .venv/bin/activate
 3. Ensure the packages are installed:
 
 ```
-uv pip install openai
+uv sync --locked
 ```
 
 Run the client. Ensure the Spice runtime is running.

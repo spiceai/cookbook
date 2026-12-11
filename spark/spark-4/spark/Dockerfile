@@ -31,7 +31,7 @@ RUN apt-get update && \
 
 # Install Jupyter and other python deps
 COPY requirements.txt .
-RUN pip3 install -r requirements.txt
+RUN pip3 install --require-hashes -r requirements.txt
 
 ENV SPARK_HOME=${SPARK_HOME:-"/opt/spark"}
 ENV PYTHONPATH=$SPARK_HOME/python:$SPARK_HOME/python/lib/py4j-0.10.9.7-src.zip:$PYTHONPATH

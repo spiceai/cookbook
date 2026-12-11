@@ -45,7 +45,7 @@ This recipe demonstrates how to build an AI-powered data analyst that generates 
    Then install dependencies (this will create the virtual environment automatically):
 
    ```bash
-   uv sync
+   uv sync --locked
    ```
 
 ## How It Works

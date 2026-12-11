@@ -32,6 +32,6 @@ COPY uv.lock .
 COPY create-tpch-tables.py .
 COPY entrypoint.sh .
 
-RUN uv sync
+RUN uv sync --locked
 
 ENTRYPOINT ["/bin/bash", "-c", "/home/iceberg/entrypoint.sh"]
