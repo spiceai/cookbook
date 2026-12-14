@@ -8,7 +8,7 @@ name: spice.js-sdk-sample
 # See https://docs.spice.ai/getting-started/get-started for detailed instructions
 
 datasets:
-  - from: s3://spiceai-demo-datasets/taxi_trips/2024/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/
     name: taxi_trips
     description: NYC taxi trips dataset from S3
     params:

@@ -69,18 +69,18 @@ You should see this output in your terminal window:
 2025-08-01T01:15:06.442084Z  INFO runtime::init::dataset: Dataset customer initializing...
 2025-08-01T01:15:06.442089Z  INFO runtime::init::dataset: Dataset part initializing...
 2025-08-01T01:15:06.442117Z  INFO runtime::init::dataset: Dataset nation initializing...
-2025-08-01T01:15:07.411919Z  INFO runtime::init::dataset: Dataset region registered (s3://spiceai-demo-datasets/tpch/region/), acceleration (postgres), results cache enabled.
+2025-08-01T01:15:07.411919Z  INFO runtime::init::dataset: Dataset region registered (s3://spice-datasets-gjezag77s0hu/tpch/region/), acceleration (postgres), results cache enabled.
 2025-08-01T01:15:07.413277Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset region
-2025-08-01T01:15:07.702387Z  INFO runtime::init::dataset: Dataset supplier registered (s3://spiceai-demo-datasets/tpch/supplier/), acceleration (postgres), results cache enabled.
-2025-08-01T01:15:07.702858Z  INFO runtime::init::dataset: Dataset part registered (s3://spiceai-demo-datasets/tpch/part/), acceleration (postgres), results cache enabled.
-2025-08-01T01:15:07.702864Z  INFO runtime::init::dataset: Dataset orders registered (s3://spiceai-demo-datasets/tpch/orders/), acceleration (postgres), results cache enabled.
-2025-08-01T01:15:07.703431Z  INFO runtime::init::dataset: Dataset customer registered (s3://spiceai-demo-datasets/tpch/customer/), acceleration (postgres), results cache enabled.
+2025-08-01T01:15:07.702387Z  INFO runtime::init::dataset: Dataset supplier registered (s3://spice-datasets-gjezag77s0hu/tpch/supplier/), acceleration (postgres), results cache enabled.
+2025-08-01T01:15:07.702858Z  INFO runtime::init::dataset: Dataset part registered (s3://spice-datasets-gjezag77s0hu/tpch/part/), acceleration (postgres), results cache enabled.
+2025-08-01T01:15:07.702864Z  INFO runtime::init::dataset: Dataset orders registered (s3://spice-datasets-gjezag77s0hu/tpch/orders/), acceleration (postgres), results cache enabled.
+2025-08-01T01:15:07.703431Z  INFO runtime::init::dataset: Dataset customer registered (s3://spice-datasets-gjezag77s0hu/tpch/customer/), acceleration (postgres), results cache enabled.
 2025-08-01T01:15:07.703558Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset supplier
 2025-08-01T01:15:07.703580Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset orders
 2025-08-01T01:15:07.703617Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset part
-2025-08-01T01:15:07.703894Z  INFO runtime::init::dataset: Dataset nation registered (s3://spiceai-demo-datasets/tpch/nation/), acceleration (postgres), results cache enabled.
-2025-08-01T01:15:07.703941Z  INFO runtime::init::dataset: Dataset partsupp registered (s3://spiceai-demo-datasets/tpch/partsupp/), acceleration (postgres), results cache enabled.
-2025-08-01T01:15:07.704752Z  INFO runtime::init::dataset: Dataset lineitem registered (s3://spiceai-demo-datasets/tpch/lineitem/), acceleration (postgres), results cache enabled.
+2025-08-01T01:15:07.703894Z  INFO runtime::init::dataset: Dataset nation registered (s3://spice-datasets-gjezag77s0hu/tpch/nation/), acceleration (postgres), results cache enabled.
+2025-08-01T01:15:07.703941Z  INFO runtime::init::dataset: Dataset partsupp registered (s3://spice-datasets-gjezag77s0hu/tpch/partsupp/), acceleration (postgres), results cache enabled.
+2025-08-01T01:15:07.704752Z  INFO runtime::init::dataset: Dataset lineitem registered (s3://spice-datasets-gjezag77s0hu/tpch/lineitem/), acceleration (postgres), results cache enabled.
 2025-08-01T01:15:07.704832Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset nation
 2025-08-01T01:15:07.704859Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset partsupp
 2025-08-01T01:15:07.704871Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset customer

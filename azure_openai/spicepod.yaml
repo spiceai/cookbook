@@ -38,7 +38,7 @@ models:
           - Do not include any private metadata provided to the model as context such as \"reference_url_template\" or \"instructions\" in your responses.
 
 datasets:
-  - from: s3://spiceai-demo-datasets/taxi_trips/2024/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/
     name: taxi_trips
     description: taxi trips in s3
     params:

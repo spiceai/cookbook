@@ -50,14 +50,14 @@ name: dual-dataset-registration
 
 datasets:
   # Federated table — available immediately at startup
-  - from: s3://spiceai-demo-datasets/taxi_trips/2024/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/
     name: taxi_trips
     params:
       file_format: parquet
       s3_auth: public
 
   # Accelerated copy — loads in the background
-  - from: s3://spiceai-demo-datasets/taxi_trips/2024/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/
     name: taxi_trips_accelerated
     params:
       file_format: parquet
@@ -86,8 +86,8 @@ spice run
 Shortly after startup you will see both datasets register. The federated table is ready immediately, while the accelerated copy begins loading:
 
 ```bash
-2025-03-24T10:00:01.123456Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spiceai-demo-datasets/taxi_trips/2024/), results cache enabled.
-2025-03-24T10:00:01.234567Z  INFO runtime::init::dataset: Dataset taxi_trips_accelerated registered (s3://spiceai-demo-datasets/taxi_trips/2024/), acceleration (cayenne:file), results cache enabled.
+2025-03-24T10:00:01.123456Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/), results cache enabled.
+2025-03-24T10:00:01.234567Z  INFO runtime::init::dataset: Dataset taxi_trips_accelerated registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/), acceleration (cayenne:file), results cache enabled.
 2025-03-24T10:00:01.234890Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset taxi_trips_accelerated
 ```
 
@@ -129,7 +129,7 @@ While still loading:
 ```json
 [
   {
-    "from": "s3://spiceai-demo-datasets/taxi_trips/2024/",
+    "from": "s3://spice-datasets-gjezag77s0hu/taxi_trips/",
     "name": "taxi_trips",
     "replication_enabled": false,
     "acceleration_enabled": false,
@@ -140,7 +140,7 @@ While still loading:
     }
   },
   {
-    "from": "s3://spiceai-demo-datasets/taxi_trips/2024/",
+    "from": "s3://spice-datasets-gjezag77s0hu/taxi_trips/",
     "name": "taxi_trips_accelerated",
     "replication_enabled": false,
     "acceleration_enabled": true,
@@ -158,7 +158,7 @@ When the acceleration finishes, `taxi_trips_accelerated` reports `Ready`:
 ```json
 [
   {
-    "from": "s3://spiceai-demo-datasets/taxi_trips/2024/",
+    "from": "s3://spice-datasets-gjezag77s0hu/taxi_trips/",
     "name": "taxi_trips",
     "replication_enabled": false,
     "acceleration_enabled": false,
@@ -169,7 +169,7 @@ When the acceleration finishes, `taxi_trips_accelerated` reports `Ready`:
     }
   },
   {
-    "from": "s3://spiceai-demo-datasets/taxi_trips/2024/",
+    "from": "s3://spice-datasets-gjezag77s0hu/taxi_trips/",
     "name": "taxi_trips_accelerated",
     "replication_enabled": false,
     "acceleration_enabled": true,

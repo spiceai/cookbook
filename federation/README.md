@@ -6,7 +6,7 @@ Join data from S3 and PostgreSQL in a single SQL query, then accelerate both loc
 
 This recipe federates two sources:
 
-- **S3**: 2,964,624 NYC yellow taxi trips from January 2024, stored as Parquet in the public `spiceai-demo-datasets` bucket. Each trip records its pickup zone as a numeric ID, `PULocationID`.
+- **S3**: 2,964,624 NYC yellow taxi trips from January 2024, stored as Parquet in the public `spice-datasets-gjezag77s0hu` bucket. Each trip records its pickup zone as a numeric ID, `PULocationID`.
 - **PostgreSQL**: the NYC TLC taxi zone lookup table, which maps all 265 zone IDs to zone and borough names. PostgreSQL runs locally in Docker as part of this recipe, so no external database, account, or credentials are required.
 
 ## Prerequisites
@@ -63,7 +63,7 @@ name: federation
 datasets:
   # NYC yellow taxi trips stored as Parquet in a public S3 bucket.
   # Federated to S3 on every query. s3_auth: public skips the AWS credential chain.
-  - from: s3://spiceai-demo-datasets/taxi_trips/2024/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/
     name: taxi_trips
     description: NYC yellow taxi trips from January 2024, stored in S3
     params:
@@ -71,7 +71,7 @@ datasets:
       s3_auth: public
 
   # The same S3 dataset, accelerated locally in memory.
-  - from: s3://spiceai-demo-datasets/taxi_trips/2024/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/
     name: taxi_trips_accelerated
     description: NYC yellow taxi trips from January 2024, stored in S3, locally accelerated
     params:
@@ -126,8 +126,8 @@ The accelerated datasets load a local copy of their source on startup. `taxi_tri
 2026-10-01T16:44:20.544007Z  INFO runtime_table::accelerated::refresh_task: Loaded 265 rows (30.46 kiB) for dataset taxi_zones_accelerated in 2ms.
 2026-10-01T16:44:20.698053Z  INFO runtime::flight: Spice Runtime Flight listening on 127.0.0.1:50051
 2026-10-01T16:44:20.698339Z  INFO runtime::http: Spice Runtime HTTP listening on 127.0.0.1:8090
-2026-10-01T16:44:21.527428Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spiceai-demo-datasets/taxi_trips/2024/), results cache enabled. duration_ms=0
-2026-10-01T16:44:21.535643Z  INFO runtime::init::dataset: Dataset taxi_trips_accelerated registered (s3://spiceai-demo-datasets/taxi_trips/2024/), acceleration (cayenne), results cache enabled. duration_ms=0
+2026-10-01T16:44:21.527428Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/), results cache enabled. duration_ms=0
+2026-10-01T16:44:21.535643Z  INFO runtime::init::dataset: Dataset taxi_trips_accelerated registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/), acceleration (cayenne), results cache enabled. duration_ms=0
 2026-10-01T16:44:21.536846Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset taxi_trips_accelerated
 2026-10-01T16:44:31.487572Z  INFO runtime_table::accelerated::refresh_task: Loaded 2,964,624 rows (399.38 MiB) for dataset taxi_trips_accelerated in 9s 950ms.
 2026-10-01T16:44:31.546775Z  INFO runtime: All components are loaded. Spice runtime is ready!
