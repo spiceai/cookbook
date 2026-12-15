@@ -165,5 +165,3 @@ When you're done, stop and remove the container:
 ```bash
 docker rm -f spice-mysql
 ```
-
-> **Note on `ORDER BY`:** Spice pushes `ORDER BY` down to the source as `ORDER BY ... NULLS LAST`. MySQL does not support that ANSI syntax and will reject the query, whereas MariaDB servers accept it. If you are on MySQL and need ordering, sort on the Spice side (e.g. by materializing into an accelerator) or omit pushed-down `ORDER BY`. This is a SQL-dialect detail and is unrelated to the ODBC version handshake above.
