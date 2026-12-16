@@ -55,6 +55,8 @@ Run `docker logs -f spiceai-retention-demo` and Wait for the next retention chec
 2025-03-27T07:09:10.729119Z  INFO runtime_table::accelerated::refresh_task: Loaded 1 rows (34.64 kiB) for dataset users in 25ms.
 ```
 
+Queries stop returning rows as soon as they fall outside `retention_period`; the periodic check then removes them from the accelerator.
+
 In addition to viewing the logs, run queries with the Spice SQL REPL to explore the data and confirm that only recently added users are in the dataset.
 
 `docker exec -it spiceai-retention-demo spiced --repl`

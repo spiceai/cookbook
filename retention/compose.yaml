@@ -26,7 +26,8 @@ services:
     build:
       dockerfile: Dockerfile.spiceai
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     container_name: spiceai-retention-demo
     volumes:
       - ./spicepod.yaml:/root/spicepod.yaml
