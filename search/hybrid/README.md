@@ -14,7 +14,7 @@ Clone this repository:
 
 ```bash
 git clone https://github.com/spiceai/cookbook.git
-cd cookbook/search
+cd cookbook/search/hybrid
 ```
 
 Install `websocat` and set up Python:
