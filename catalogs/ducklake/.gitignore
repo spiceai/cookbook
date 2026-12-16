@@ -2,3 +2,5 @@
 metadata.ducklake
 metadata.ducklake.wal
 metadata.ducklake.files/
+# Created by Step 4 — the manifest holds a path on your machine
+adbc-drivers/
