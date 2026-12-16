@@ -10,5 +10,5 @@ start:
 .PHONY: clean
 clean:
 	@docker compose down --volumes --rmi local
-	@rm -rf .spice
+	@rm -rf .spice .env
 	@echo "Cleaned up project containers, volumes, and locally built images"
