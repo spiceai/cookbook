@@ -2,6 +2,10 @@ version: v1
 kind: Spicepod
 name: ai
 
+runtime:
+  task_history:
+    captured_output: truncated
+
 models:
   - name: gpt-4o-mini
     from: openai:gpt-4o-mini

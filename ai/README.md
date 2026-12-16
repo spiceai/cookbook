@@ -161,7 +161,7 @@ LIMIT 3;
 
 ### Example 5: Using Multiple Models
 
-Compare responses from different models (requires multiple models configured):
+Compare responses from different models. This query needs a second model: add the `sonnet-4-5` model from [Using Different Model Providers](#anthropic-claude) to `spicepod.yaml` and set `ANTHROPIC_API_KEY` first. Without it, the query fails with `ai cannot find model 'sonnet-4-5'`.
 
 ```sql
 SELECT
@@ -256,7 +256,7 @@ If an AI call fails, the function returns `NULL` and logs the error. You can che
 
 ### Task History
 
-Every `ai()` call is tracked in the `runtime.task_history` table:
+Every `ai()` call is tracked in the `runtime.task_history` table. Each call writes an `ai` row, and a child `ai_completion` row that holds the model response in `captured_output`. The recipe's `spicepod.yaml` sets `runtime.task_history.captured_output: truncated` to keep this output; without it, `captured_output` is empty.
 
 ```sql
 SELECT
@@ -265,7 +265,7 @@ SELECT
   execution_duration_ms,
   captured_output
 FROM runtime.task_history
-WHERE task = 'ai'
+WHERE task = 'ai_completion'
 ORDER BY start_time DESC
 LIMIT 5;
 ```
@@ -282,8 +282,8 @@ SELECT upper(ai('say hello')) as loud_greeting;
 SELECT left(ai('Write a long story'), 20) as preview;
 
 -- Use in WHERE clauses
-SELECT * FROM products
-WHERE ai('Is this a tech product? Answer yes or no: ' || description) = 'yes';
+SELECT * FROM customer_feedback
+WHERE ai('Is this feedback positive? Answer yes or no: ' || feedback) ILIKE 'yes%';
 ```
 
 ## Using Different Model Providers

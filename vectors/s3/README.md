@@ -11,7 +11,7 @@ Spice.ai integrates Amazon S3 Vectors, launched in public preview at AWS Summit 
   - `GITHUB_TOKEN`: GitHub personal access token ([guide](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-personal-access-token-classic)).
   - `SPICE_OPENAI_API_KEY`: OpenAI API key.
   - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (and `AWS_SESSION_TOKEN` if using temporary credentials): AWS credentials for S3 Vectors access. For alternatives, see [S3 Vectors documentation](https://spiceai.org/docs/components/vectors/s3_vectors).
-- An S3 Vectors bucket in your own AWS account, set as `s3_vectors_bucket` in `spicepod.yaml`. Spice creates the *indexes* inside the bucket automatically, but not the bucket itself:
+- An S3 Vectors bucket name in your own AWS account, set as `s3_vectors_bucket` in `spicepod.yaml` (replace `spiceai-cookbook` with your bucket name). If the bucket does not exist, Spice creates it, and then creates the indexes inside it. This needs the `s3vectors:CreateVectorBucket` permission. Without that permission, the datasets fail to load with `Failed to create bucket in S3 Vectors. AccessDeniedException`. In that case, ask an administrator to create the bucket first:
 
   ```shell
   aws s3vectors create-vector-bucket --vector-bucket-name <your-bucket> --region us-east-2
