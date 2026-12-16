@@ -54,7 +54,7 @@ Once started, the mailbox should be registered in the Spice Runtime logs:
 Once the Spice Runtime is running, run `spice sql` to launch the Spice REPL and start querying your mail:
 
 ```sql
-SELECT * FROM awesome_mailbox
+SELECT * FROM awesome_mailbox;
 ```
 
 ```console
