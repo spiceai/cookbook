@@ -151,7 +151,8 @@ aws s3vectors get-index \
     "distanceMetric": "cosine",
     "metadataConfiguration": {
       "nonFilterableMetadataKeys": [
-        "url"
+        "url",
+        "body_offset"
       ]
     }
   }
@@ -172,25 +173,26 @@ LIMIT 4;
 Plan:
 
 ```sql
-+---------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
-|   plan_type   |                                                                  plan                                                                  |
-|    varchar    |                                                                varchar                                                                 |
-+---------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
-| physical_plan | SortExec: TopK(fetch=4), expr=[_score@2 DESC], preserve_partitioning=[false]                                                            |
-|               |   ProjectionExec: expr=[url@2 as url, title@1 as title, _score@3 as _score]                                                             |
-|               |     SortPreservingMergeExec: [_score@3 DESC NULLS LAST, id@0 ASC], fetch=4                                                              |
-|               |       SortExec: TopK(fetch=4), expr=[_score@3 DESC NULLS LAST, id@0 ASC], preserve_partitioning=[true]                                  |
-|               |         ProjectionExec: expr=[id@1 as id, title@3 as title, url@4 as url,                                                               |
-|               |                              1 - cosine_distance([...], body_embedding@0) as _score]                                                    |
-|               |           RepartitionExec: partitioning=RoundRobinBatch(18), input_partitions=1                                                          |
-|               |             FilterExec: state@2 = OPEN                                                                                                  |
-|               |               BytesProcessedExec                                                                                                        |
-|               |                 DataSourceExec: partitions=1, partition_sizes=[18]                                                                      |
-+---------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
++---------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|   plan_type   | plan                                                                                                                                                                                                                                                                                                                                                                                                             |
+|    varchar    | varchar                                                                                                                                                                                                                                                                                                                                                                                                          |
++---------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| physical_plan | SortExec: TopK(fetch=4), expr=[_score@2 DESC], preserve_partitioning=[false]                                                                                                                                                                                                                                                                                                                                     |
+|               |   ProjectionExec: expr=[url@2 as url, title@1 as title, _score@3 as _score]                                                                                                                                                                                                                                                                                                                                      |
+|               |     SortExec: TopK(fetch=4), expr=[_score@3 DESC NULLS LAST, id@0 ASC], preserve_partitioning=[false], sort_prefix=[_score@3 DESC NULLS LAST]                                                                                                                                                                                                                                                                    |
+|               |       SortPreservingMergeExec: [_score@3 DESC NULLS LAST], fetch=4                                                                                                                                                                                                                                                                                                                                               |
+|               |         SortExec: TopK(fetch=4), expr=[_score@3 DESC NULLS LAST], preserve_partitioning=[true]                                                                                                                                                                                                                                                                                                                   |
+|               |           FilterExec: state@1 = OPEN, projection=[id@0, title@2, url@3, _score@4]                                                                                                                                                                                                                                                                                                                                |
+|               |             AggregateExec: mode=FinalPartitioned, gby=[id@0 as id], aggr=[first_value(state) ORDER BY [_score DESC NULLS LAST, id ASC NULLS LAST] as state, first_value(title) ORDER BY [_score DESC NULLS LAST, id ASC NULLS LAST] as title, first_value(url) ORDER BY [_score DESC NULLS LAST, id ASC NULLS LAST] as url, first_value(_score) ORDER BY [_score DESC NULLS LAST, id ASC NULLS LAST] as _score]  |
+|               |               RepartitionExec: partitioning=Hash([id@0], 10), input_partitions=1                                                                                                                                                                                                                                                                                                                                 |
+|               |                 AggregateExec: mode=Partial, gby=[id@0 as id], aggr=[first_value(state) ORDER BY [_score DESC NULLS LAST, id ASC NULLS LAST] as state, first_value(title) ORDER BY [_score DESC NULLS LAST, id ASC NULLS LAST] as title, first_value(url) ORDER BY [_score DESC NULLS LAST, id ASC NULLS LAST] as url, first_value(_score) ORDER BY [_score DESC NULLS LAST, id ASC NULLS LAST] as _score]       |
+|               |                   ProjectionExec: expr=[id@1 as id, state@2 as state, title@3 as title, url@4 as url, 1 - cosine_distance([...], body_embedding@0) as _score]                                                                                                                                                                                                                                                    |
+|               |                     BytesProcessedExec                                                                                                                                                                                                                                                                                                                                                                           |
+|               |                       DataSourceExec: partitions=1, partition_sizes=[10]                                                                                                                                                                                                                                                                                                                                         |
++---------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 ```
 
-The predicate is applied before scoring, so the top-K is computed over matching rows only
-rather than filtered afterward.
+Spice scores each chunk, groups the chunks by `id`, and then applies the `state` predicate (`FilterExec`) before the top-K sort. So the query returns the 4 best rows that match the predicate, not 4 rows that are filtered afterward.
 
 ## Search via HTTP
 
