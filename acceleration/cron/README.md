@@ -12,18 +12,17 @@ _Tip: Open and refer to the [Data Refresh](https://spiceai.org/docs/features/dat
 
 First ensure the Spice CLI is installed. If not, follow the Spice [Getting Started](https://docs.spiceai.org/getting-started) guide to install.
 
-```bash
-mkdir spice-cron-refresh
-cd spice-cron-refresh
+Clone the cookbook and open this recipe. Its `spicepod.yaml` accelerates the `taxi_trips` dataset:
 
-# Add the spiceai/quickstart Spicepod
-spice add spiceai/quickstart
+```bash
+git clone https://github.com/spiceai/cookbook.git
+cd cookbook/acceleration/cron
 
 # Start the Spice runtime
 spice run
 ```
 
-The Spice Runtime will start and the `taxi_trips` dataset included in the `spiceai/quickstart` Spicepod will be loaded.
+The Spice Runtime will start and load the `taxi_trips` dataset.
 
 ```console
 Spice.ai runtime starting...
@@ -37,16 +36,16 @@ Spice.ai runtime starting...
 
 ## Step 2. Configure a cron refresh schedule
 
-Stop the Spice Runtime using `Ctrl-C`. In a code or text editor, open `spicepods/spiceai/quickstart/spicepod.yaml`.
+Stop the Spice Runtime using `Ctrl-C`. In a code or text editor, open `spicepod.yaml`.
 
-In the `acceleration` section, add a `refresh_cron` parameter with a value of `*/30 * * * * *` to refresh every 30th second.
+In the `acceleration` section, uncomment the `refresh_cron` parameter. Its value `*/30 * * * * *` refreshes the dataset every 30th second.
 
 The `spicepod.yaml` should be as below:
 
 ```yaml
 version: v2
 kind: Spicepod
-name: quickstart
+name: cron-refresh
 
 datasets:
   - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/

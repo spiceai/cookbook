@@ -1,6 +1,6 @@
 # Amazon Redshift
 
-Works with `v1.0+`
+Works with `v2.5+`
 
 This guide demonstrates how to use Spice to read and write TPC-H data with Amazon Redshift, a PostgreSQL-compatible columnar OLAP database.
 
@@ -8,200 +8,164 @@ This guide demonstrates how to use Spice to read and write TPC-H data with Amazo
 >
 > - [TPC Benchmark™ H (TPC-H)](https://www.tpc.org/tpch/)
 
+## Prerequisites
+
+- [Spice](https://spiceai.org/docs/installation) v2.5 or later.
+- The [AWS CLI](https://aws.amazon.com/cli/), with credentials that can create CloudFormation stacks, Redshift clusters, VPCs, and EC2 security groups.
+- `psql`, the PostgreSQL command-line client.
+
 ## **Step 1.** Create a Redshift cluster
+
+Set the AWS region for the cluster. The commands in this guide use it:
+
+```bash
+export AWS_REGION=us-west-2
+```
+
+Set a master password. It must have 8 to 64 characters, with at least one uppercase letter, one lowercase letter, and one number. Use single quotes, so that the shell does not change characters such as `$`:
+
+```bash
+export PG_PASS='<your-password>'
+```
 
 A Redshift cluster can be deployed using the AWS console or CLI. The following example demonstrates deployment using the AWS CLI:
 
 ```bash
 aws cloudformation create-stack \
   --stack-name redshift-tpc \
+  --region $AWS_REGION \
   --template-body file://cloudformation.yaml \
   --capabilities CAPABILITY_IAM \
   --parameters ParameterKey=MasterUsername,ParameterValue=admin \
-               ParameterKey=MasterUserPassword,ParameterValue=hGG3ellothere$$$$ \
+               ParameterKey=MasterUserPassword,ParameterValue="$PG_PASS" \
                ParameterKey=DatabaseName,ParameterValue=dev
+
+aws cloudformation wait stack-create-complete --stack-name redshift-tpc --region $AWS_REGION
 ```
+
+The stack takes about 3 minutes to create.
 
 ## Step 2: Configure connection credentials
 
-Wait for the cluster to finish provisioning (this can take several minutes), then retrieve its endpoint address:
+Get the endpoint address of the cluster:
 
 ```bash
-aws cloudformation describe-stacks --stack-name redshift-tpc \
+export PG_HOST=$(aws cloudformation describe-stacks --stack-name redshift-tpc \
+  --region $AWS_REGION \
   --query "Stacks[0].Outputs[?OutputKey=='RedshiftClusterEndpoint'].OutputValue" \
-  --output text
+  --output text)
 ```
 
-Update the `.env` file in **both** the `write/` and `read/` directories with the endpoint and the master credentials you set in Step 1:
+Write the endpoint and the master credentials to the `.env` file in **both** the `write/` and `read/` directories. The password is single-quoted, so that Spice reads it literally:
 
-```env
-PG_HOST=<your-cluster-endpoint>
-PG_USER=admin
-PG_PASS=hGG3ellothere$$$$
+```bash
+for d in write read; do
+  printf "PG_HOST=%s\nPG_USER=admin\nPG_PASS='%s'\n" "$PG_HOST" "$PG_PASS" > $d/.env
+done
 ```
 
 > The spicepods resolve these values via `${secrets:PG_HOST}`, `${secrets:PG_USER}`, and `${secrets:PG_PASS}`; the database (`dev`) and port (`5439`) are already set in `spicepod.yaml`. The committed `.env` files ship with placeholder values (`foo`/`bar`/`baz`) that must be replaced before running Spice.
 
 ## Step 3: Writing Data into Redshift
 
-> **Note:** The `write` spicepod accelerates data into Redshift using the PostgreSQL data accelerator (`engine: postgresql`). This accelerator is _not_ included in the released Spice binaries — tagged releases are built without the `postgres-accel` feature, so a stock-installed runtime rejects the dataset with `The accelerator engine postgres is not available. Valid engines are arrow, cayenne, duckdb, and sqlite.` Build and run Spice with the feature enabled, e.g. `cargo run --release --features release,models,postgres-accel -p spiced`. (The `read` spicepod in Step 4 uses the default accelerator and runs on the standard binary.)
+The `write` spicepod declares each TPC-H table two times:
 
-To write data into Redshift, navigate to the `write` directory and start Spice using the following command:
+- `<table>` reads the TPC-H parquet files from S3.
+- `redshift_<table>` is the table in Redshift. `access: read_write` lets Spice write to it with `INSERT INTO`.
+
+```yaml
+  - from: s3://spice-datasets-gjezag77s0hu/tpch/lineitem/
+    name: lineitem
+    params:
+      file_format: parquet
+
+  - from: postgres:public.lineitem
+    name: redshift_lineitem
+    access: read_write
+    params:
+      pg_host: ${secrets:PG_HOST}
+      pg_port: 5439
+      ...
+```
+
+Spice writes into tables that already exist. Create the 8 TPC-H tables in Redshift with `write/tpch.sql`:
+
+```bash
+PGPASSWORD="$PG_PASS" psql -h "$PG_HOST" -p 5439 -U admin dev -f write/tpch.sql
+```
+
+```bash
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+```
+
+Navigate to the `write` directory and start Spice:
 
 ```bash
 cd write
 spice run
 ```
 
-You should see this output in your terminal window:
+You should see output similar to the following in your terminal window:
 
 ```bash
-2025-08-01T01:15:06.019931Z  INFO spiced: Starting runtime v1.6.0-unstable-build.184ebb772
-2025-08-01T01:15:06.022725Z  INFO runtime::init::caching: Initialized sql results cache; max size: 128.00 MiB, item ttl: 1s, hashing algorithm: XXH3, encoding: none
-2025-08-01T01:15:06.022949Z  INFO runtime::init::caching: Initialized search results cache; max size: 128.00 MiB, item ttl: 1s, engine: Moka
-2025-08-01T01:15:06.438166Z  INFO runtime::flight: Spice Runtime Flight listening on 127.0.0.1:50051
-2025-08-01T01:15:06.441831Z  INFO runtime::init::dataset: Dataset region initializing...
-2025-08-01T01:15:06.441851Z  INFO runtime::init::dataset: Dataset orders initializing...
-2025-08-01T01:15:06.441912Z  INFO runtime::init::dataset: Dataset supplier initializing...
-2025-08-01T01:15:06.441970Z  INFO runtime::init::dataset: Dataset lineitem initializing...
-2025-08-01T01:15:06.441990Z  INFO runtime::http: Spice Runtime HTTP listening on 127.0.0.1:8090
-2025-08-01T01:15:06.442066Z  INFO runtime::init::dataset: Dataset partsupp initializing...
-2025-08-01T01:15:06.442084Z  INFO runtime::init::dataset: Dataset customer initializing...
-2025-08-01T01:15:06.442089Z  INFO runtime::init::dataset: Dataset part initializing...
-2025-08-01T01:15:06.442117Z  INFO runtime::init::dataset: Dataset nation initializing...
-2025-08-01T01:15:07.411919Z  INFO runtime::init::dataset: Dataset region registered (s3://spice-datasets-gjezag77s0hu/tpch/region/), acceleration (postgres), results cache enabled.
-2025-08-01T01:15:07.413277Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset region
-2025-08-01T01:15:07.702387Z  INFO runtime::init::dataset: Dataset supplier registered (s3://spice-datasets-gjezag77s0hu/tpch/supplier/), acceleration (postgres), results cache enabled.
-2025-08-01T01:15:07.702858Z  INFO runtime::init::dataset: Dataset part registered (s3://spice-datasets-gjezag77s0hu/tpch/part/), acceleration (postgres), results cache enabled.
-2025-08-01T01:15:07.702864Z  INFO runtime::init::dataset: Dataset orders registered (s3://spice-datasets-gjezag77s0hu/tpch/orders/), acceleration (postgres), results cache enabled.
-2025-08-01T01:15:07.703431Z  INFO runtime::init::dataset: Dataset customer registered (s3://spice-datasets-gjezag77s0hu/tpch/customer/), acceleration (postgres), results cache enabled.
-2025-08-01T01:15:07.703558Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset supplier
-2025-08-01T01:15:07.703580Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset orders
-2025-08-01T01:15:07.703617Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset part
-2025-08-01T01:15:07.703894Z  INFO runtime::init::dataset: Dataset nation registered (s3://spice-datasets-gjezag77s0hu/tpch/nation/), acceleration (postgres), results cache enabled.
-2025-08-01T01:15:07.703941Z  INFO runtime::init::dataset: Dataset partsupp registered (s3://spice-datasets-gjezag77s0hu/tpch/partsupp/), acceleration (postgres), results cache enabled.
-2025-08-01T01:15:07.704752Z  INFO runtime::init::dataset: Dataset lineitem registered (s3://spice-datasets-gjezag77s0hu/tpch/lineitem/), acceleration (postgres), results cache enabled.
-2025-08-01T01:15:07.704832Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset nation
-2025-08-01T01:15:07.704859Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset partsupp
-2025-08-01T01:15:07.704871Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset customer
-2025-08-01T01:15:07.706200Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset lineitem
-2025-08-01T01:15:08.814196Z  INFO runtime_table::accelerated::refresh_task: Loaded 5 rows (1008.00 B) for dataset region in 1s 400ms.
-2025-08-01T01:15:09.264442Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (190.69 kiB) for dataset supplier in 1s 560ms.
-2025-08-01T01:15:09.608490Z  INFO runtime_table::accelerated::refresh_task: Loaded 25 rows (3.35 kiB) for dataset nation in 1s 903ms.
-2025-08-01T01:15:10.603145Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (277.68 kiB) for dataset customer in 2s 898ms.
-2025-08-01T01:15:12.128351Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (158.19 kiB) for dataset orders in 4s 424ms.
-2025-08-01T01:15:12.846856Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (190.84 kiB) for dataset lineitem in 5s 140ms.
-2025-08-01T01:15:13.375356Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (180.17 kiB) for dataset part in 5s 671ms.
-2025-08-01T01:15:14.029083Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (227.71 kiB) for dataset partsupp in 6s 324ms.
-2025-08-01T01:15:14.091465Z  INFO runtime: All components are loaded. Spice runtime is ready!
+2026-12-16T23:10:03.830411Z  INFO spiced: Starting runtime v2.5.0-rc.1+models (031f377f46)
+2026-12-16T23:10:03.955259Z  WARN spiced: `runtime.auth` is not configured, so any process on this machine can modify dataset 'redshift_customer' (`access: read_write`), ...
+2026-12-16T23:10:07.731915Z  INFO runtime::init::dataset: Dataset nation registered (s3://spice-datasets-gjezag77s0hu/tpch/nation/), results cache enabled. duration_ms=1
+2026-12-16T23:10:07.735420Z  INFO runtime::init::dataset: Dataset region registered (s3://spice-datasets-gjezag77s0hu/tpch/region/), results cache enabled. duration_ms=0
+...
+2026-12-16T23:10:55.661112Z  WARN runtime::datafusion: Access mode 'read_write' is enabled for dataset redshift_lineitem. This feature is currently in preview.
+2026-12-16T23:10:55.663581Z  INFO runtime::init::dataset: Dataset redshift_lineitem registered (postgres:public.lineitem), results cache enabled. duration_ms=1522
+...
+2026-12-16T23:11:27.068515Z  INFO runtime: All components are loaded. Spice runtime is ready!
 ```
 
-Validate that the correct tables have been made in PostgreSQL using the `psql` command-line utility:
+The `runtime.auth` warning is expected for this local demo. Before you expose a runtime with `read_write` datasets on a network, configure [authentication](https://spiceai.org/docs/api/auth).
 
-```sql
-$ psql -h host -p5439 -Uadmin dev
-dev=# \d
-         List of relations
- schema |   name   | type  | owner
---------+----------+-------+-------
- public | customer | table | admin
- public | lineitem | table | admin
- public | nation   | table | admin
- public | orders   | table | admin
- public | part     | table | admin
- public | partsupp | table | admin
- public | region   | table | admin
- public | supplier | table | admin
-(8 rows)
+In a different terminal, in the `write` directory, copy 1,000 rows of each table (all rows of `region` and `nation`) from S3 into Redshift:
+
+```bash
+spice sql < insert.sql
 ```
 
-To validate the schema of a table, use the `\d+` command. For example:
+Each `INSERT` returns the number of rows that Spice wrote:
 
-```sql
-dev=# \d+ "lineitem"
-                                           Table "public.lineitem"
-     Column      |          Type          | Collation | Nullable | Default | Storage  | Stats target | Description
------------------+------------------------+-----------+----------+---------+----------+--------------+-------------
- l_orderkey      | integer                |           |          |         | plain    |              |
- l_partkey       | integer                |           |          |         | plain    |              |
- l_suppkey       | integer                |           |          |         | plain    |              |
- l_linenumber    | integer                |           |          |         | plain    |              |
- l_quantity      | numeric(15,2)          |           |          |         | main     |              |
- l_extendedprice | numeric(15,2)          |           |          |         | main     |              |
- l_discount      | numeric(15,2)          |           |          |         | main     |              |
- l_tax           | numeric(15,2)          |           |          |         | main     |              |
- l_returnflag    | character varying(256) |           |          |         | extended |              |
- l_linestatus    | character varying(256) |           |          |         | extended |              |
- l_shipdate      | date                   |           |          |         | plain    |              |
- l_commitdate    | date                   |           |          |         | plain    |              |
- l_receiptdate   | date                   |           |          |         | plain    |              |
- l_shipinstruct  | character varying(256) |           |          |         | extended |              |
- l_shipmode      | character varying(256) |           |          |         | extended |              |
- l_comment       | character varying(256) |           |          |         | extended |              |
-Has OIDs: yes
+```bash
++--------+
+|  count |
+| uint64 |
++--------+
+| 5      |
++--------+
+...
++--------+
+|  count |
+| uint64 |
++--------+
+| 1000   |
++--------+
 ```
 
-Run the _Pricing Summary Report Query (Q1)_ to validate data. Q1 is defined in the
-[TPC Benchmark H Standard Specification](https://www.tpc.org/tpc_documents_current_versions/pdf/tpc-h_v2.17.1.pdf).
+Validate that the tables in Redshift contain the rows:
 
-> **Your numbers will differ.** Both spicepods sample the source with
-> `refresh_sql: select * from lineitem limit 1000`. That `LIMIT` has no `ORDER BY`, so
-> which 1,000 rows are loaded is arbitrary and changes from run to run — two successive
-> runs here loaded completely disjoint samples. The aggregates below are therefore one
-> run's result, not a fixed expected answer, and not the TPC-H specification's answer
-> (those are defined over the full SF1 dataset). Add an `ORDER BY` to `refresh_sql` if
-> you want a reproducible sample.
-
-```sql
-select
-        l_returnflag,
-        l_linestatus,
-        sum(l_quantity) as sum_qty,
-        sum(l_extendedprice) as sum_base_price,
-        sum(l_extendedprice * (1 - l_discount)) as sum_disc_price,
-        sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) as sum_charge,
-        avg(l_quantity) as avg_qty,
-        avg(l_extendedprice) as avg_price,
-        avg(l_discount) as avg_disc,
-        count(*) as count_order
-from
-        "lineitem"
-where
-        l_shipdate <= date '1998-12-01' - interval '110' day
-group by
-        l_returnflag,
-        l_linestatus
-order by
-        l_returnflag,
-        l_linestatus
-limit 2
-;
+```bash
+PGPASSWORD="$PG_PASS" psql -h "$PG_HOST" -p 5439 -U admin dev -c "select count(*) from lineitem;"
 ```
 
-```sql
--[ RECORD 1 ]--+---------------
-l_returnflag   | A
-l_linestatus   | F
-sum_qty        | 6536.00
-sum_base_price | 9904741.27
-sum_disc_price | 9384409.9342
-sum_charge     | 9772788.631818
-avg_qty        | 25.33
-avg_price      | 38390.47
-avg_disc       | 0.05
-count_order    | 258
--[ RECORD 2 ]--+---------------
-l_returnflag   | N
-l_linestatus   | F
-sum_qty        | 299.00
-sum_base_price | 433668.79
-sum_disc_price | 418425.9970
-sum_charge     | 433583.312504
-avg_qty        | 29.90
-avg_price      | 43366.87
-avg_disc       | 0.03
-count_order    | 10
+```bash
+ count
+-------
+  1000
+(1 row)
 ```
+
+Stop Spice with `Ctrl+C` before you continue.
 
 ## Step 4: Reading Data from Redshift
 
@@ -212,47 +176,27 @@ cd read
 spice run
 ```
 
-You should see this output in your terminal window:
+You should see output similar to the following in your terminal window:
 
 ```bash
-2025-08-01T01:15:40.066625Z  INFO spiced: Starting runtime v1.6.0-unstable-build.184ebb772
-2025-08-01T01:15:40.069247Z  INFO runtime::init::caching: Initialized sql results cache; max size: 128.00 MiB, item ttl: 1s, hashing algorithm: XXH3, encoding: none
-2025-08-01T01:15:40.069468Z  INFO runtime::init::caching: Initialized search results cache; max size: 128.00 MiB, item ttl: 1s, engine: Moka
-2025-08-01T01:15:40.306719Z  INFO runtime::flight: Spice Runtime Flight listening on 127.0.0.1:50051
-2025-08-01T01:15:40.308188Z  INFO runtime::http: Spice Runtime HTTP listening on 127.0.0.1:8090
-2025-08-01T01:15:40.308507Z  INFO runtime::init::dataset: Dataset orders initializing...
-2025-08-01T01:15:40.308511Z  INFO runtime::init::dataset: Dataset region initializing...
-2025-08-01T01:15:40.308587Z  INFO runtime::init::dataset: Dataset part initializing...
-2025-08-01T01:15:40.308563Z  INFO runtime::init::dataset: Dataset nation initializing...
-2025-08-01T01:15:40.308584Z  INFO runtime::init::dataset: Dataset customer initializing...
-2025-08-01T01:15:40.308603Z  INFO runtime::init::dataset: Dataset supplier initializing...
-2025-08-01T01:15:40.308684Z  INFO runtime::init::dataset: Dataset partsupp initializing...
-2025-08-01T01:15:40.308770Z  INFO runtime::init::dataset: Dataset lineitem initializing...
-2025-08-01T01:15:40.995606Z  INFO runtime::init::dataset: Dataset orders registered (postgres:public.orders), acceleration (cayenne), results cache enabled.
-2025-08-01T01:15:40.996460Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset orders
-2025-08-01T01:15:41.374001Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (146.19 kiB) for dataset orders in 377ms.
-2025-08-01T01:15:41.481632Z  INFO runtime::init::dataset: Dataset region registered (postgres:public.region), acceleration (cayenne), results cache enabled.
-2025-08-01T01:15:41.482800Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset region
-2025-08-01T01:15:41.563571Z  INFO runtime_table::accelerated::refresh_task: Loaded 5 rows (14.45 kiB) for dataset region in 80ms.
-2025-08-01T01:15:41.798712Z  INFO runtime::init::dataset: Dataset part registered (postgres:public.part), acceleration (cayenne), results cacheenabled.
-2025-08-01T01:15:41.799995Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset part
-2025-08-01T01:15:41.926069Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (161.36 kiB) for dataset part in 126ms.
-2025-08-01T01:15:42.142538Z  INFO runtime::init::dataset: Dataset nation registered (postgres:public.nation), acceleration (cayenne), results cache enabled.
-2025-08-01T01:15:42.143810Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset nation
-2025-08-01T01:15:42.219842Z  INFO runtime_table::accelerated::refresh_task: Loaded 25 rows (19.55 kiB) for dataset nation in 76ms.
-2025-08-01T01:15:42.480982Z  INFO runtime::init::dataset: Dataset customer registered (postgres:public.customer), acceleration (cayenne), results cache enabled.
-2025-08-01T01:15:42.482235Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset customer
-2025-08-01T01:15:42.826813Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (269.18 kiB) for dataset customer in 344ms.
-2025-08-01T01:15:42.886263Z  INFO runtime::init::dataset: Dataset supplier registered (postgres:public.supplier), acceleration (cayenne), results cache enabled.
-2025-08-01T01:15:42.887628Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset supplier
-2025-08-01T01:15:43.250965Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (185.00 kiB) for dataset supplier in 363ms.
-2025-08-01T01:15:43.386852Z  INFO runtime::init::dataset: Dataset partsupp registered (postgres:public.partsupp), acceleration (cayenne), results cache enabled.
-2025-08-01T01:15:43.388171Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset partsupp
-2025-08-01T01:15:43.830328Z  INFO runtime::init::dataset: Dataset lineitem registered (postgres:public.lineitem), acceleration (cayenne), results cache enabled.
-2025-08-01T01:15:43.831713Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset lineitem
-2025-08-01T01:15:43.898640Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (160.55 kiB) for dataset partsupp in 510ms.
-2025-08-01T01:15:44.157564Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (171.93 kiB) for dataset lineitem in 325ms.
-2025-08-01T01:15:44.239953Z  INFO runtime: All components are loaded. Spice runtime is ready!
+2026-12-16T23:12:50.920120Z  INFO spiced: Starting runtime v2.5.0-rc.1+models (031f377f46)
+2026-12-16T23:12:55.586834Z  INFO runtime::init::dataset: Dataset supplier registered (postgres:public.supplier), acceleration (cayenne), results cache enabled. duration_ms=13
+2026-12-16T23:12:55.762970Z  INFO runtime::init::dataset: Dataset customer registered (postgres:public.customer), acceleration (cayenne), results cache enabled. duration_ms=6
+2026-12-16T23:12:55.818949Z  INFO runtime::init::dataset: Dataset lineitem registered (postgres:public.lineitem), acceleration (cayenne), results cache enabled. duration_ms=4
+2026-12-16T23:12:55.917507Z  INFO runtime::init::dataset: Dataset partsupp registered (postgres:public.partsupp), acceleration (cayenne), results cache enabled. duration_ms=4
+2026-12-16T23:12:56.248629Z  INFO runtime::init::dataset: Dataset nation registered (postgres:public.nation), acceleration (cayenne), results cache enabled. duration_ms=3
+2026-12-16T23:12:56.286151Z  INFO runtime::init::dataset: Dataset part registered (postgres:public.part), acceleration (cayenne), results cache enabled. duration_ms=5
+2026-12-16T23:12:56.582070Z  INFO runtime::init::dataset: Dataset region registered (postgres:public.region), acceleration (cayenne), results cache enabled. duration_ms=43
+2026-12-16T23:12:56.643501Z  INFO runtime::init::dataset: Dataset orders registered (postgres:public.orders), acceleration (cayenne), results cache enabled. duration_ms=5
+2026-12-16T23:12:56.793585Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (183.17 kiB) for dataset customer in 1s 30ms.
+2026-12-16T23:12:56.807413Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (168.69 kiB) for dataset lineitem in 987ms.
+2026-12-16T23:12:56.816759Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (160.41 kiB) for dataset supplier in 1s 225ms.
+2026-12-16T23:12:56.831813Z  INFO runtime_table::accelerated::refresh_task: Loaded 25 rows (2.38 kiB) for dataset nation in 581ms.
+2026-12-16T23:12:56.908349Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (163.79 kiB) for dataset partsupp in 989ms.
+2026-12-16T23:12:57.288988Z  INFO runtime_table::accelerated::refresh_task: Loaded 5 rows (432.00 B) for dataset region in 705ms.
+2026-12-16T23:12:57.563560Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (144.95 kiB) for dataset part in 1s 276ms.
+2026-12-16T23:12:57.847623Z  INFO runtime_table::accelerated::refresh_task: Loaded 1,000 rows (125.32 kiB) for dataset orders in 1s 202ms.
+2026-12-16T23:12:57.864261Z  INFO runtime: All components are loaded. Spice runtime is ready!
 ```
 
 Validate that the correct tables have been made:
@@ -264,20 +208,18 @@ sql> show tables;
 | table_catalog | table_schema |  table_name  | table_type |
 |    varchar    |    varchar   |    varchar   |   varchar  |
 +---------------+--------------+--------------+------------+
+| spice         | runtime      | metrics      | BASE TABLE |
 | spice         | runtime      | task_history | BASE TABLE |
-| spice         | public       | part         | BASE TABLE |
+| spice         | public       | partsupp     | BASE TABLE |
 | spice         | public       | lineitem     | BASE TABLE |
 | spice         | public       | orders       | BASE TABLE |
-| spice         | public       | nation       | BASE TABLE |
 | spice         | public       | region       | BASE TABLE |
-| spice         | public       | customer     | BASE TABLE |
 | spice         | public       | supplier     | BASE TABLE |
-| spice         | public       | partsupp     | BASE TABLE |
+| spice         | public       | part         | BASE TABLE |
+| spice         | public       | customer     | BASE TABLE |
+| spice         | public       | nation       | BASE TABLE |
 +---------------+--------------+--------------+------------+
 ```
-
-`show tables` on v2.2.0 also lists the `information_schema` views (`tables`, `views`,
-`columns`, `df_settings`, `schemata`, `routines`, `parameters`) alongside the rows above.
 
 To validate the schema of `lineitem`, use the `describe` command:
 
@@ -287,10 +229,10 @@ sql> describe lineitem;
 | table_schema |   column_name   |     data_type     | is_nullable |
 |    varchar   |     varchar     |      varchar      |   varchar   |
 +--------------+-----------------+-------------------+-------------+
-| public       | l_orderkey      | Int32             | YES         |
-| public       | l_partkey       | Int32             | YES         |
-| public       | l_suppkey       | Int32             | YES         |
-| public       | l_linenumber    | Int32             | YES         |
+| public       | l_orderkey      | Int64             | YES         |
+| public       | l_partkey       | Int64             | YES         |
+| public       | l_suppkey       | Int64             | YES         |
+| public       | l_linenumber    | Int64             | YES         |
 | public       | l_quantity      | Decimal128(15, 2) | YES         |
 | public       | l_extendedprice | Decimal128(15, 2) | YES         |
 | public       | l_discount      | Decimal128(15, 2) | YES         |
@@ -309,13 +251,11 @@ sql> describe lineitem;
 Run the _Pricing Summary Report Query (Q1)_ to validate data. Q1 is defined in the
 [TPC Benchmark H Standard Specification](https://www.tpc.org/tpc_documents_current_versions/pdf/tpc-h_v2.17.1.pdf).
 
-> **Your numbers will differ.** Both spicepods sample the source with
-> `refresh_sql: select * from lineitem limit 1000`. That `LIMIT` has no `ORDER BY`, so
-> which 1,000 rows are loaded is arbitrary and changes from run to run — two successive
-> runs here loaded completely disjoint samples. The aggregates below are therefore one
+> **Your numbers can differ.** `insert.sql` copies `LIMIT 1000` rows with no `ORDER BY`,
+> so which 1,000 rows go into Redshift is not guaranteed. The aggregates below are one
 > run's result, not a fixed expected answer, and not the TPC-H specification's answer
-> (those are defined over the full SF1 dataset). Add an `ORDER BY` to `refresh_sql` if
-> you want a reproducible sample.
+> (those are defined over the full SF1 dataset). To check the result, run the same query
+> on Redshift with `psql`: the two results must be the same.
 
 ```sql
 select
@@ -344,18 +284,20 @@ limit 2
 ```
 
 ```sql
-+--------------+--------------+---------+----------------+----------------+----------------+-----------+--------------+----------+-------------+
-| l_returnflag | l_linestatus | sum_qty | sum_base_price | sum_disc_price | sum_charge     | avg_qty   | avg_price    | avg_disc | count_order |
-+--------------+--------------+---------+----------------+----------------+----------------+-----------+--------------+----------+-------------+
-| A            | F            | 6667.00 | 9875068.58     | 9376179.8729   | 9772318.570430 | 24.784386 | 36710.292118 | 0.050334 | 269         |
-| N            | F            | 201.00  | 326575.17      | 305150.9852    | 320880.778704  | 25.125000 | 40821.896250 | 0.050000 | 8           |
-+--------------+--------------+---------+----------------+----------------+----------------+-----------+--------------+----------+-------------+
++--------------+--------------+---------------+----------------+----------------+----------------+---------------+---------------+---------------+-------------+
+| l_returnflag | l_linestatus |    sum_qty    | sum_base_price | sum_disc_price |   sum_charge   |    avg_qty    |   avg_price   |    avg_disc   | count_order |
+|    varchar   |    varchar   | decimal(25,2) |  decimal(25,2) |  decimal(38,4) |  decimal(38,6) | decimal(19,6) | decimal(19,6) | decimal(19,6) |    int64    |
++--------------+--------------+---------------+----------------+----------------+----------------+---------------+---------------+---------------+-------------+
+| A            | F            | 6300.00       | 9342345.44     | 8862224.1898   | 9208414.603853 | 25.403225     | 37670.747741  | 0.050927      | 248         |
+| N            | F            | 236.00        | 328902.92      | 311434.2928    | 325818.003052  | 21.454545     | 29900.265454  | 0.041818      | 11          |
++--------------+--------------+---------------+----------------+----------------+----------------+---------------+---------------+---------------+-------------+
 ```
 
 ## Step 5: Tearing Down Infrastructure
 
-To delete the Redshift instance, use the same stack name provided during setup:
+To delete the Redshift cluster, delete the stack and wait until the deletion is complete:
 
 ```bash
-aws cloudformation delete-stack --stack-name redshift-tpc
+aws cloudformation delete-stack --stack-name redshift-tpc --region $AWS_REGION
+aws cloudformation wait stack-delete-complete --stack-name redshift-tpc --region $AWS_REGION
 ```
