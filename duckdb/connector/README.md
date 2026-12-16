@@ -6,20 +6,15 @@ This recipe will walkthrough how to connect to a DuckDB database in Spice with s
 
 ## Requirements
 
-- [DuckDB CLI](https://duckdb.org/docs/installation/) **v1.4.x** installed. DuckDB CLI v2.0.0, which `brew install duckdb` installs at the time of writing, is not supported, so install the pinned version:
+- [DuckDB](https://duckdb.org/install/) **v1.5.2 or later**: the CLI, to create the sample database, and the shared library `libduckdb`, which Spice `v2.5+` loads to read DuckDB files. On macOS, `brew install duckdb` installs both. Homebrew puts `libduckdb.dylib` in `/opt/homebrew/lib`, which macOS does not search by default, so start Spice with that directory on the library path (see Step 4). On Linux, put `libduckdb.so` on the system library path. For more ways to install it, see the [DuckDB Data Connector requirements](https://spiceai.org/docs/components/data-connectors/duckdb#requirements).
+
+  When Spice cannot find `libduckdb`, the dataset fails to load:
 
   ```bash
-  curl https://install.duckdb.org | DUCKDB_VERSION=1.4.4 sh
+  WARN runtime::init::dataset: Error initializing dataset tpch_customer. Failed to initialize data connector: Cannot connect to the dataset tpch_customer (duckdb). Failed to load the installed DuckDB library. Install libduckdb on the system library path or register the 'duckdb' ADBC driver manifest. For details, visit: https://spiceai.org/docs/components/data-connectors/duckdb
   ```
 
-  The installer prints the directory to add to your `PATH`. Run `duckdb --version` to confirm `v1.4.4` before Step 2.
-
-  Spice v2.3.3 embeds DuckDB 1.4.4, which reads database storage versions 64 to 67. A `tpch.db` created with a newer DuckDB CLI, such as v2.0.0, fails to load when Spice starts:
-
-  ```bash
-  2026-10-25T21:36:39.532895Z  WARN runtime::init::dataset: Error initializing dataset tpch_customer. Failed to initialize data connector: Cannot connect to the dataset tpch_customer (duckdb). DuckDB connection failed.
-  IO Error: Trying to read a database file with version number 999, but we can only read versions between 64 and 67.
-  ```
+  Spice `v2.4.x` and earlier embed DuckDB instead. With those versions, create `tpch.db` with DuckDB CLI v1.4.x (`curl https://install.duckdb.org | DUCKDB_VERSION=1.4.4 sh`), because they cannot read files from newer DuckDB versions.
 
 - Spice CLI installed (see [Getting Started](https://docs.spiceai.org/getting-started)).
 
@@ -101,6 +96,12 @@ datasets:
 
 ```bash
 spice run
+```
+
+On macOS with DuckDB from Homebrew, add the Homebrew library directory to the library path:
+
+```bash
+DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib spice run
 ```
 
 Confirm in the terminal output the `tpch_customer` dataset has been registered:
