@@ -43,13 +43,21 @@ INFO runtime: All components are loaded. Spice runtime is ready!
 
 ## Using OpenAI-hosted tools
 
-In a separate terminal, start a chat session against the Spice runtime. The Responses API is enabled by the model's `responses_api: enabled` param in `spicepod.yaml`, so no extra flag is needed:
+OpenAI-hosted tools, such as web search and code interpreter, are available only through the Spice `/v1/responses` endpoint. The model's `responses_api: enabled` param in `spicepod.yaml` enables the Responses API for the model. `spice chat` and `/v1/chat/completions` do not use the hosted tools.
 
-```
-spice chat --model gpt-6-luna-responses
+In a separate terminal, send a request to `/v1/responses`. This request asks the model to use web search, one of OpenAI's hosted tools:
+
+```bash
+curl -s http://127.0.0.1:8090/v1/responses -H 'content-type: application/json' -d '{"model":"gpt-6-luna-responses","input":"Use web search: what is the top headline on apnews.com today? Give one link."}' | jq -c '[.output[]?.type]'
 ```
 
-Ask the model to retrieve today's news via web search, one of OpenAI's hosted tools.
+The response contains `web_search_call` items:
+
+```console
+["mcp_call","web_search_call","reasoning","web_search_call","reasoning","web_search_call","message"]
+```
+
+To send a different prompt, change the `input` value. For example:
 
 ```
 What's the latest news today? Use web search and provide links to your sources.
@@ -89,7 +97,7 @@ Ahoy, matey! Here's the latest news as of August 25, 2025:
 For more detailed information, you can refer to the provided sources.
 ```
 
-Ask the model to run the following code snippet using its code interpreter, another one of OpenAI's hosted tools.
+Ask the model to run the following code snippet using its code interpreter, another one of OpenAI's hosted tools. Send the prompt as the `input` value of a `/v1/responses` request.
 
 ```python
 # Prompt: Run the following code using your code interpreter and output its result
@@ -112,19 +120,19 @@ if __name__ == '__main__':
     main()
 ```
 
-Use this single line to paste into the spice chat repl:
-
-````
-# Prompt: Run the following code using your code interpreter and output its#\nresult#\nimport hashlib, math, random#\ndef scramble(n):#\n    s = str(n).encode()#\n    h = hashlib.sha256(s).hexdigest()#\n    nums = [int(h[i:i+2], 16) for i in range(0, len(h), 2)]#\n    random.seed(sum(nums))#\n    random.shuffle(nums)#\n    return sum(int(math.sin(x) * 1000) for x in nums[:10])#\ndef main():#\n    base = 123456789#\n    result = scramble(base)#\n    print(result)#\nif __name__ == '__main__':#\n    main()#\n```
-````
-
 ```console
 Arrr, matey! The code be runnin' smooth as silk, and the result be \(1562\)! 🏴‍☠️
 ```
 
 ## Using Spice-Hosted Tools
 
-In the same chat session with the Responses API enabled, ask the model to list what datasets it has access to, which uses the `list_datasets` tool that Spice provides.
+Spice-hosted tools work in `spice chat`. Start a chat session against the Spice runtime:
+
+```
+spice chat --model gpt-6-luna-responses
+```
+
+Ask the model to list what datasets it has access to, which uses the `list_datasets` tool that Spice provides.
 
 ```
 What datasets do you have access to?
@@ -211,7 +219,7 @@ These steps only need to be done once. Use a Python `virtualenv` to keep project
 1. Create the virtual environment:
 
 ```
-python -m venv .venv
+python3 -m venv .venv
 ```
 
 2. Activate the virtual environment:

@@ -252,11 +252,11 @@ The following SQL operations cannot be pushed down to ScyllaDB and are performed
 
 ## Step 7. Cleanup
 
-To stop and remove the ScyllaDB container:
+To stop and remove the ScyllaDB container and its data volume:
 
 ```bash
 docker stop scylladb
-docker rm scylladb
+docker rm -v scylladb
 ```
 
 ---
