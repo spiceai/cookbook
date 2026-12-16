@@ -213,7 +213,7 @@ curl -X POST http://localhost:8090/v1/search \
 }
 ```
 
-On Spice `v2.5+`, each result also carries a `primary_key` object, and `spice search` adds a `Key` column.
+Each result also carries the row's `primary_key`, which `spice search` shows in the `Key` column.
 
 Each entry in `matches` is a list: a column can contribute more than one highlight to a single row, so the runtime always returns the highlights as an array.
 
