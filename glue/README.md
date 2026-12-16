@@ -31,6 +31,12 @@ echo "AWS_REGION=<your-aws-region>" >> .env
 
 Replace `<your-access-key>`, `<your-secret-key>`, and `<your-aws-region>` with your actual AWS credentials and preferred region (e.g., `us-east-1`).
 
+If you use temporary credentials (for example, from AWS SSO or `aws sts assume-role`), also set the session token. Without it, the dataset fails to load with `UnrecognizedClientException`:
+
+```bash
+echo "AWS_SESSION_TOKEN=<your-session-token>" >> .env
+```
+
 ## Step 3. Add the AWS Glue Data Connector to `spicepod.yaml`
 
 Edit your `spicepod.yaml` file to include the Glue data connector configuration:
@@ -43,6 +49,8 @@ datasets:
       glue_region: ${secrets:AWS_REGION}
       glue_key: ${secrets:AWS_ACCESS_KEY_ID}
       glue_secret: ${secrets:AWS_SECRET_ACCESS_KEY}
+      # Only for temporary credentials:
+      # glue_session_token: ${secrets:AWS_SESSION_TOKEN}
 ```
 
 Here, `tpch` is the name of the database and `lineitem` is the name of the table within the database. The database and table names are separated by a `.`.
