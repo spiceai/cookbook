@@ -25,7 +25,7 @@ Verify that the `spicepod.yaml` is configured as follows:
 
 ```yaml
 datasets:
-  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/
     name: taxi_trips
     description: taxi trips in s3
     params:
@@ -57,7 +57,7 @@ Result:
 2025-01-21T22:48:40.569646Z  INFO runtime::flight: Spice Runtime Flight listening on 127.0.0.1:50051
 2025-01-21T22:48:40.570139Z  INFO runtime::http: Spice Runtime HTTP listening on 127.0.0.1:8090
 2025-01-21T22:48:40.769265Z  INFO runtime::init::caching: Initialized sql results cache; max size: 128.00 MiB, item ttl: 1s, hashing algorithm: XXH3, encoding: none
-2025-01-21T22:48:41.380306Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/), acceleration (cayenne), results cache enabled.
+2025-01-21T22:48:41.380306Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/), acceleration (cayenne), results cache enabled.
 2025-01-21T22:48:41.381620Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset taxi_trips
 2025-01-21T22:48:44.001483Z  INFO runtime::init::model: Model [deepseek] deployed, ready for inferencing
 ```

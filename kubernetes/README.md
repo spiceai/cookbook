@@ -89,7 +89,7 @@ spicepod:
   kind: Spicepod
 
   datasets:
-    - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/
+    - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/
       name: taxi_trips_customized
       description: Demo taxi trips in s3
       params:

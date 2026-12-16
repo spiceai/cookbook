@@ -48,7 +48,7 @@ description: taxi trips in s3
 Specify the location of the dataset:
 
 ```yaml
-from: s3://spice-datasets-gjezag77s0hu/taxi_trips/
+from: s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/
 ```
 
 Press Enter when prompted to select file format:
@@ -72,7 +72,7 @@ Saved datasets/taxi_trips/dataset.yaml
 The content of the `dataset.yaml` file is as follows:
 
 ```yaml
-from: s3://spice-datasets-gjezag77s0hu/taxi_trips/
+from: s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/
 name: taxi_trips
 description: taxi trips in s3
 params:
@@ -86,7 +86,7 @@ acceleration:
 The following output is shown in the Spice runtime terminal:
 
 ```bash
-2024-11-27T23:01:32.660992Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/), acceleration (cayenne, 10s refresh), results cache enabled.
+2024-11-27T23:01:32.660992Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/), acceleration (cayenne, 10s refresh), results cache enabled.
 2024-11-27T23:01:32.663444Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset taxi_trips
 2024-11-27T23:01:41.897121Z  INFO runtime_table::accelerated::refresh_task: Loaded 2,964,624 rows (399.38 MiB) for dataset taxi_trips in 9s 233ms.
 ```

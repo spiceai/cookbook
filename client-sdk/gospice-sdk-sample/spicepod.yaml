@@ -3,7 +3,7 @@ kind: Spicepod
 name: gospice-sdk-sample
 
 datasets:
-  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/
     name: taxi_trips
     description: taxi trips in s3
     params:

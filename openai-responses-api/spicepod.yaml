@@ -4,7 +4,7 @@ name: openai_responses_api
 
 # Dataset to use Spice tools on
 datasets:
-    - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/
+    - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/
       name: taxi_trips
       description: taxi trips in s3
       params:

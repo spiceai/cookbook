@@ -24,7 +24,7 @@ version: v2
 kind: Spicepod
 name: cayenne-acceleration-qs
 datasets:
-  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/
     name: taxi_trips
     description: taxi trips in s3
     params:
@@ -45,7 +45,7 @@ Spice.ai runtime starting...
 2026-08-24T20:57:43.687793Z  INFO runtime::init::caching: Initialized sql results cache; max size: 128.00 MiB, item ttl: 1s, hashing algorithm: XXH3, encoding: none
 2026-08-24T20:57:43.968078Z  INFO runtime::flight: Spice Runtime Flight listening on 127.0.0.1:50051
 2026-08-24T20:57:43.972502Z  INFO runtime::http: Spice Runtime HTTP listening on 127.0.0.1:8090
-2026-08-24T20:57:49.910117Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/), results cache enabled. duration_ms=18
+2026-08-24T20:57:49.910117Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/), results cache enabled. duration_ms=18
 2026-08-24T20:57:50.043569Z  INFO runtime: All components are loaded. Spice runtime is ready!
 ```
 
@@ -90,7 +90,7 @@ version: v2
 kind: Spicepod
 name: cayenne-acceleration-qs
 datasets:
-  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/
     name: taxi_trips
     description: taxi trips in s3
     params:
@@ -109,7 +109,7 @@ Spice.ai runtime starting...
 2026-08-24T20:58:40.631669Z  INFO runtime::init::caching: Initialized sql results cache; max size: 128.00 MiB, item ttl: 1s, hashing algorithm: XXH3, encoding: none
 2026-08-24T20:58:40.897943Z  INFO runtime::flight: Spice Runtime Flight listening on 127.0.0.1:50051
 2026-08-24T20:58:40.905264Z  INFO runtime::http: Spice Runtime HTTP listening on 127.0.0.1:8090
-2026-08-24T20:58:43.033807Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/), acceleration (cayenne:file), results cache enabled. duration_ms=477
+2026-08-24T20:58:43.033807Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/), acceleration (cayenne:file), results cache enabled. duration_ms=477
 2026-08-24T20:58:43.035086Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset taxi_trips
 2026-08-24T20:58:53.353320Z  INFO runtime_table::accelerated::refresh_task: Loaded 2,964,624 rows (399.38 MiB) for dataset taxi_trips in 10s 302ms.
 2026-08-24T20:58:53.400890Z  INFO runtime: All components are loaded. Spice runtime is ready!

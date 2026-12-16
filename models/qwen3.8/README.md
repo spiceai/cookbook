@@ -43,7 +43,7 @@ kind: Spicepod
 name: qwen3.8
 
 datasets:
-  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/
     name: taxi_trips
     description: NYC yellow taxi trips, 2024
     params:
