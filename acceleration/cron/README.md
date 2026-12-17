@@ -12,44 +12,43 @@ _Tip: Open and refer to the [Data Refresh](https://spiceai.org/docs/features/dat
 
 First ensure the Spice CLI is installed. If not, follow the Spice [Getting Started](https://docs.spiceai.org/getting-started) guide to install.
 
-```bash
-mkdir spice-cron-refresh
-cd spice-cron-refresh
+Clone the cookbook and open this recipe. Its `spicepod.yaml` accelerates the `taxi_trips` dataset:
 
-# Add the spiceai/quickstart Spicepod
-spice add spiceai/quickstart
+```bash
+git clone https://github.com/spiceai/cookbook.git
+cd cookbook/acceleration/cron
 
 # Start the Spice runtime
 spice run
 ```
 
-The Spice Runtime will start and the `taxi_trips` dataset included in the `spiceai/quickstart` Spicepod will be loaded.
+The Spice Runtime will start and load the `taxi_trips` dataset.
 
 ```console
 Spice.ai runtime starting...
 2026-08-05T12:06:14.195427Z  INFO runtime::init::caching: Initialized sql results cache; max size: 128.00 MiB, item ttl: 1s, hashing algorithm: XXH3, encoding: none
 2026-08-05T12:06:14.412746Z  INFO runtime::flight: Spice Runtime Flight listening on 127.0.0.1:50051
 2026-08-05T12:06:14.415936Z  INFO runtime::http: Spice Runtime HTTP listening on 127.0.0.1:8090
-2026-08-05T12:06:19.784484Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spiceai-demo-datasets/taxi_trips/2024/), acceleration (cayenne), results cache enabled.
+2026-08-05T12:06:19.784484Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/), acceleration (cayenne), results cache enabled.
 2026-08-05T12:06:19.785986Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset taxi_trips
 2026-08-05T12:06:23.126886Z  INFO runtime_table::accelerated::refresh_task: Loaded 2,964,624 rows (399.38 MiB) for dataset taxi_trips in 3s 340ms.
 ```
 
 ## Step 2. Configure a cron refresh schedule
 
-Stop the Spice Runtime using `Ctrl-C`. In a code or text editor, open `spicepods/spiceai/quickstart/spicepod.yaml`.
+Stop the Spice Runtime using `Ctrl-C`. In a code or text editor, open `spicepod.yaml`.
 
-In the `acceleration` section, add a `refresh_cron` parameter with a value of `*/30 * * * * *` to refresh every 30th second.
+In the `acceleration` section, uncomment the `refresh_cron` parameter. Its value `*/30 * * * * *` refreshes the dataset every 30th second.
 
 The `spicepod.yaml` should be as below:
 
 ```yaml
 version: v2
 kind: Spicepod
-name: quickstart
+name: cron-refresh
 
 datasets:
-  - from: s3://spiceai-demo-datasets/taxi_trips/2024/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/
     name: taxi_trips
     description: taxi trips in s3
     params:
@@ -74,7 +73,7 @@ After the initial load, observe that the `taxi_trips` dataset refreshes on every
 2025-06-09T06:27:33.626530Z  INFO runtime::flight: Spice Runtime Flight listening on 127.0.0.1:50051
 2025-06-09T06:27:33.627071Z  INFO runtime::init::dataset: Dataset taxi_trips initializing...
 2025-06-09T06:27:33.630576Z  INFO runtime::http: Spice Runtime HTTP listening on 127.0.0.1:8090
-2025-06-09T06:27:35.928527Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spiceai-demo-datasets/taxi_trips/2024/), acceleration (cayenne), results cache enabled.
+2025-06-09T06:27:35.928527Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/), acceleration (cayenne), results cache enabled.
 2025-06-09T06:27:35.929924Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset taxi_trips
 2025-06-09T06:27:50.915273Z  INFO runtime_table::accelerated::refresh_task: Loaded 2,964,624 rows (399.38 MiB) for dataset taxi_trips in 14s 985ms.
 2025-06-09T06:27:50.986350Z  INFO runtime: All components are loaded. Spice runtime is ready!

@@ -28,7 +28,7 @@ Create a `data` directory and download a sample Parquet file (the TPC-H `nation`
 
 ```bash
 mkdir -p data
-curl -o data/nation.parquet https://spiceai-demo-datasets.s3.amazonaws.com/tpch/nation/nation.parquet
+curl -o data/nation.parquet https://spice-datasets-gjezag77s0hu.s3.amazonaws.com/tpch/nation/nation.parquet
 ```
 
 You can add other Parquet files to the `data` directory too. The spicepod reads the share with `file_format: parquet`, so other formats need a matching `file_format`.

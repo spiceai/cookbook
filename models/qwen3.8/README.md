@@ -15,7 +15,7 @@ No Spice release includes the llama.cpp GGUF engine this recipe needs yet: every
 - An Apple silicon Mac with 32 GB or more unified memory for the default file, or 16 GB to 24 GB with a smaller file (see [Memory](#memory)). Spice's llama.cpp engine runs the model on the GPU through Metal.
 - The [Spice CLI](https://spiceai.org/docs/installation). `spice version` must report a runtime with the `+models.metal` suffix and the llama.cpp GGUF engine. No release includes the engine yet, so every release refuses this model. Run `spice upgrade` once a release that includes it ships; until then, use a trunk build (see [Using a trunk build](#using-a-trunk-build)).
 - 18 GB of free disk for the model (20 GB with the optional draft head), which Spice downloads into the Hugging Face cache at `~/.cache/huggingface/hub`.
-- Network access to `huggingface.co` and to the public S3 bucket `spiceai-demo-datasets`. No Hugging Face account is needed.
+- Network access to `huggingface.co` and to the public S3 bucket `spice-datasets-gjezag77s0hu`. No Hugging Face account is needed.
 
 ## Memory
 
@@ -43,7 +43,7 @@ kind: Spicepod
 name: qwen3.8
 
 datasets:
-  - from: s3://spiceai-demo-datasets/taxi_trips/2024/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/
     name: taxi_trips
     description: NYC yellow taxi trips, 2024
     params:

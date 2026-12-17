@@ -38,21 +38,21 @@ spice add spiceai/tpch
 Example output:
 
 ```bash
-2026-12-03T07:57:27.921571Z  INFO runtime::init::dataset: Dataset tpch.nation registered (s3://spiceai-demo-datasets/tpch/nation/), acceleration (cayenne), results cache enabled.
+2026-12-03T07:57:27.921571Z  INFO runtime::init::dataset: Dataset tpch.nation registered (s3://spice-datasets-gjezag77s0hu/tpch/nation/), acceleration (cayenne), results cache enabled.
 2026-12-03T07:57:27.923111Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.nation
-2026-12-03T07:57:28.057297Z  INFO runtime::init::dataset: Dataset tpch.region registered (s3://spiceai-demo-datasets/tpch/region/), acceleration (cayenne), results cache enabled.
+2026-12-03T07:57:28.057297Z  INFO runtime::init::dataset: Dataset tpch.region registered (s3://spice-datasets-gjezag77s0hu/tpch/region/), acceleration (cayenne), results cache enabled.
 2026-12-03T07:57:28.058456Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.region
-2026-12-03T07:57:28.251012Z  INFO runtime::init::dataset: Dataset tpch.part registered (s3://spiceai-demo-datasets/tpch/part/), acceleration (cayenne), results cache enabled.
+2026-12-03T07:57:28.251012Z  INFO runtime::init::dataset: Dataset tpch.part registered (s3://spice-datasets-gjezag77s0hu/tpch/part/), acceleration (cayenne), results cache enabled.
 2026-12-03T07:57:28.252051Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.part
-2026-12-03T07:57:28.259026Z  INFO runtime::init::dataset: Dataset tpch.orders registered (s3://spiceai-demo-datasets/tpch/orders/), acceleration (cayenne), results cache enabled.
+2026-12-03T07:57:28.259026Z  INFO runtime::init::dataset: Dataset tpch.orders registered (s3://spice-datasets-gjezag77s0hu/tpch/orders/), acceleration (cayenne), results cache enabled.
 2026-12-03T07:57:28.260202Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.orders
-2026-12-03T07:57:28.319446Z  INFO runtime::init::dataset: Dataset tpch.supplier registered (s3://spiceai-demo-datasets/tpch/supplier/), acceleration (cayenne), results cache enabled.
+2026-12-03T07:57:28.319446Z  INFO runtime::init::dataset: Dataset tpch.supplier registered (s3://spice-datasets-gjezag77s0hu/tpch/supplier/), acceleration (cayenne), results cache enabled.
 2026-12-03T07:57:28.320632Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.supplier
-2026-12-03T07:57:28.358556Z  INFO runtime::init::dataset: Dataset tpch.lineitem registered (s3://spiceai-demo-datasets/tpch/lineitem/), acceleration (cayenne), results cache enabled.
+2026-12-03T07:57:28.358556Z  INFO runtime::init::dataset: Dataset tpch.lineitem registered (s3://spice-datasets-gjezag77s0hu/tpch/lineitem/), acceleration (cayenne), results cache enabled.
 2026-12-03T07:57:28.359703Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.lineitem
-2026-12-03T07:57:28.385053Z  INFO runtime::init::dataset: Dataset tpch.customer registered (s3://spiceai-demo-datasets/tpch/customer/), acceleration (cayenne), results cache enabled.
+2026-12-03T07:57:28.385053Z  INFO runtime::init::dataset: Dataset tpch.customer registered (s3://spice-datasets-gjezag77s0hu/tpch/customer/), acceleration (cayenne), results cache enabled.
 2026-12-03T07:57:28.386228Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.customer
-2026-12-03T07:57:28.516602Z  INFO runtime::init::dataset: Dataset tpch.partsupp registered (s3://spiceai-demo-datasets/tpch/partsupp/), acceleration (cayenne), results cache enabled.
+2026-12-03T07:57:28.516602Z  INFO runtime::init::dataset: Dataset tpch.partsupp registered (s3://spice-datasets-gjezag77s0hu/tpch/partsupp/), acceleration (cayenne), results cache enabled.
 2026-12-03T07:57:28.517766Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset tpch.partsupp
 2026-12-03T07:57:28.801511Z  INFO runtime_table::accelerated::refresh_task: Loaded 25 rows (2.59 kiB) for dataset tpch.nation in 878ms.
 2026-12-03T07:57:28.847250Z  INFO runtime_table::accelerated::refresh_task: Loaded 5 rows (480.00 B) for dataset tpch.region in 788ms.

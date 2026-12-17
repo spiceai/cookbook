@@ -7,7 +7,7 @@ runtime:
     captured_output: truncated
 
 datasets:
-  - from: s3://spiceai-demo-datasets/cleaned_sales_data.parquet
+  - from: s3://spice-datasets-gjezag77s0hu/fts_test1/cleaned_sales_data.parquet
     name: sales
     description: Sample sales data including order details, product information, and customer data
     params:
