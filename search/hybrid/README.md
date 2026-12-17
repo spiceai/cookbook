@@ -14,7 +14,7 @@ Clone this repository:
 
 ```bash
 git clone https://github.com/spiceai/cookbook.git
-cd cookbook/search
+cd cookbook/search/hybrid
 ```
 
 Install `websocat` and set up Python:
@@ -67,7 +67,7 @@ websocat wss://jetstream2.us-east.bsky.network/subscribe\?wantedCollections=app.
 [info] INSERTED 250 ROWS; TOTAL 500
 ```
 
-Bluesky post timestamps come from the posting client, and a few are dated in the future. The script skips posts dated more than a minute ahead and logs `SKIPPED n FUTURE-DATED ROWS`. Spice appends only rows newer than the newest `created_at` it already has, so a single future-dated post would stop all later posts from loading.
+Bluesky post timestamps (`created_at`) come from the posting client. Some are dated in the future, and posts arrive out of `created_at` order. The script skips posts dated more than a minute ahead, because they would rank first in recency-boosted searches, and logs `SKIPPED n FUTURE-DATED ROWS`. It also writes an `indexed_at` column: the time it wrote the batch. Spice appends only rows newer than the newest `indexed_at` it already has (`time_column: indexed_at` in `spicepod.yml`), so every new batch loads. With `created_at` as the time column, Spice would skip each post that arrives after a newer one.
 
 The Jetstream connection can drop without an error. If `TOTAL` stops increasing, press `Ctrl-C` and run the same command again; it appends to the existing file.
 

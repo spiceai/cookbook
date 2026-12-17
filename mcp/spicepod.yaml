@@ -9,7 +9,7 @@ runtime:
     api-key:
       enabled: true
       keys:
-        - ${ secrets:API_KEY }
+        - ${ secrets:API_KEY }:rw
 
 tools:
   - name: fs
