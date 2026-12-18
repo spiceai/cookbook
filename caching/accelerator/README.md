@@ -140,19 +140,18 @@ demonstrates — or declare a retention policy with all four of
 `retention_check_enabled: true`, `retention_period`, `retention_check_interval`, and the
 dataset's `time_column`. A policy missing any one of those starts nothing.
 
-### The Warning This Recipe's Config Still Prints
+### A Warning Older Runtimes Print
 
 The spicepod above sets both budgets, so neither of the warnings above is printed.
-One other remains on every `spice run`, and it does not mean the configuration is wrong:
+On v2.4, one other warning is printed for every `refresh_mode: caching` dataset, and it does not mean the configuration is wrong:
 
 ```console
 WARN runtime_table::accelerated: Dataset time: `on_zero_results` is ignored when `refresh_mode: caching` is set. Caching mode always queries the source on a cache miss. Remove `on_zero_results` from the dataset configuration to silence this warning. ...
 ```
 
-It fires for **every** `refresh_mode: caching` dataset, whether or not
-`on_zero_results` is set; this spicepod never sets it, so there is nothing to remove.
-Caching mode treats a zero-row accelerator result as a cache miss and always falls back
-to the source, which is what the warning is there to say.
+This spicepod never sets `on_zero_results`, so there is nothing to remove. From v2.5 the
+warning is printed only when `on_zero_results` is set explicitly. Caching mode treats a
+zero-row accelerator result as a cache miss and always falls back to the source.
 
 > **Note:** This recipe's Cayenne accelerator is in-memory (no `mode: file`), so the
 > cache starts empty on every `spice run`. Add `mode: file` under `acceleration` to

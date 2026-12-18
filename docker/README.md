@@ -11,6 +11,7 @@ This recipe demonstrates how to run Spice.ai OSS in a container using the offici
 ## Prerequisites
 
 - Update the `.env` file with your OpenAI API key. If the API key is not available, proceed w/o setting the key and ignore the `Unable to load LLM` warning. Note that the Using Language Model section cannot be tested in this case.
+- The `.env` file is copied into the image, so it must be readable by the container user (for example mode `644`, not `600`); otherwise the secrets are not found.
 - Docker is installed: [Install Docker Image](https://docs.docker.com/engine/install/)
 - Spice CLI is installed: [Getting Started](https://docs.spiceai.org/getting-started)
 
@@ -107,22 +108,23 @@ SELECT
   AVG(rental_rate) AS avg_rental_rate
 FROM films
 GROUP BY title
-ORDER BY avg_rental_rate DESC
+ORDER BY avg_rental_rate DESC, title
 LIMIT 5;
 ```
 
 Output:
 
 ```shell
-+---------------------+-----------------+
-| title               | avg_rental_rate |
-+---------------------+-----------------+
-| ATTRACTION NEWTON   | 4.990000        |
-| ALADDIN CALENDAR    | 4.990000        |
-| ELEMENT FREDDY      | 4.990000        |
-| BACKLASH UNDEFEATED | 4.990000        |
-| DOGMA FAMILY        | 4.990000        |
-+---------------------+-----------------+
++------------------+-----------------+
+|       title      | avg_rental_rate |
+|      varchar     |   decimal(8,6)  |
++------------------+-----------------+
+| ACE GOLDFINGER   | 4.990000        |
+| AIRPLANE SIERRA  | 4.990000        |
+| AIRPORT POLLOCK  | 4.990000        |
+| ALADDIN CALENDAR | 4.990000        |
+| ALI FOREVER      | 4.990000        |
++------------------+-----------------+
 ```
 
 ### Intelligent search
@@ -131,13 +133,13 @@ Run `spice search`
 
 ```shell
 search> animals
- Rank  Match                                                                                             Score   Dataset
- 1     A Touching Reflection of a Crocodile And a Dog who must Chase a Hunter in An Abandoned Fun House  0.7381  spice.public.films
- 2     A Amazing Saga of a Dog And a A Shark who must Challenge a Cat in The Sahara Desert               0.7374  spice.public.films
- 3     A Boring Display of a Moose And a Squirrel who must Outrace a Teacher in A Shark Tank             0.7345  spice.public.films
+ Rank  Key  Match                                                                                             Score   Dataset
+ 1     857  A Touching Reflection of a Crocodile And a Dog who must Chase a Hunter in An Abandoned Fun House  0.7381  spice.public.films
+ 2     642  A Amazing Saga of a Dog And a A Shark who must Challenge a Cat in The Sahara Desert               0.7374  spice.public.films
+ 3     539  A Boring Display of a Moose And a Squirrel who must Outrace a Teacher in A Shark Tank             0.7345  spice.public.films
  ...
 
-Time: 0.045 seconds. 10 results.
+Time: 0.014 seconds. 10 results.
 ```
 
 Or using API: https://docs.spiceai.org/api/HTTP/post-search
@@ -166,7 +168,10 @@ curl -X POST http://localhost:8090/v1/search \
         "rental_rate": 2.99,
         "release_year": 2006
       },
-      "_score": 0.7381305772506472,
+      "primary_key": {
+        "film_id": 857
+      },
+      "_score": 0.7381306730469896,
       "dataset": "spice.public.films"
     },
     {
@@ -180,7 +185,10 @@ curl -X POST http://localhost:8090/v1/search \
         "release_year": 2006,
         "rental_rate": 2.99
       },
-      "_score": 0.7373867489232178,
+      "primary_key": {
+        "film_id": 642
+      },
+      "_score": 0.7373867913945664,
       "dataset": "spice.public.films"
     },
     {
@@ -194,13 +202,18 @@ curl -X POST http://localhost:8090/v1/search \
         "title": "LUCK OPUS",
         "release_year": 2006
       },
-      "_score": 0.7344745862880335,
+      "primary_key": {
+        "film_id": 539
+      },
+      "_score": 0.7344746282268575,
       "dataset": "spice.public.films"
     }
   ],
-  "duration_ms": 173
+  "duration_ms": 13
 }
 ```
+
+Each result also carries the row's `primary_key`, which `spice search` shows in the `Key` column.
 
 Each entry in `matches` is a list: a column can contribute more than one highlight to a single row, so the runtime always returns the highlights as an array.
 
