@@ -14,7 +14,7 @@ No Spice release includes the llama.cpp GGUF engine this recipe needs yet: every
 - An Apple silicon Mac with 36 GB or more unified memory for the default file, or 24 GB with the 3-bit file (see [Memory](#memory)). Spice's llama.cpp engine runs the model on the GPU through Metal.
 - The [Spice CLI](https://spiceai.org/docs/installation). `spice version` must report a runtime with the `+models.metal` suffix and the llama.cpp GGUF engine. No release includes the engine yet, so every release refuses this model. Run `spice upgrade` once a release that includes it ships; until then, use a trunk build (see [Using a trunk build](#using-a-trunk-build)).
 - 23 GB of free disk for the model, which Spice downloads into the Hugging Face cache at `~/.cache/huggingface/hub`.
-- Network access to `huggingface.co` and to the public S3 bucket `spiceai-demo-datasets`. No Hugging Face account is needed.
+- Network access to `huggingface.co` and to the public S3 bucket `spice-datasets-gjezag77s0hu`. No Hugging Face account is needed.
 
 ## Memory
 
@@ -45,7 +45,7 @@ kind: Spicepod
 name: qwen3.6
 
 datasets:
-  - from: s3://spiceai-demo-datasets/taxi_trips/2024/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/
     name: taxi_trips
     description: NYC yellow taxi trips, 2024
     params:
@@ -82,7 +82,7 @@ The first start downloads the model (22.4 GB) into the Hugging Face cache and re
 ...
 2026-10-26T06:37:28.995887Z  INFO runtime::init::model: Loading model [qwen3.6] from huggingface:huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF...
 2026-10-26T06:37:29.276811Z  INFO huggingface_hub::snapshot: Downloading 1 file (22.4 GB) for model 'qwen3.6' from Hugging Face repo 'unsloth/Qwen3.6-35B-A3B-GGUF' at commit a483e9e (revision 'main').
-2026-10-26T06:37:30.988128Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spiceai-demo-datasets/taxi_trips/2024/), acceleration (cayenne), results cache enabled. duration_ms=329
+2026-10-26T06:37:30.988128Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/), acceleration (cayenne), results cache enabled. duration_ms=329
 2026-10-26T06:38:00.310627Z  INFO runtime_table::accelerated::refresh_task: Loaded 2,964,624 rows (398.60 MiB) for dataset taxi_trips in 29s 321ms.
 ...
 2026-10-26T07:27:30.704510Z  INFO huggingface_hub::snapshot: Downloaded model 'qwen3.6' from Hugging Face repo 'unsloth/Qwen3.6-35B-A3B-GGUF' in 50 min 1 s.

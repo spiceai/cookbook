@@ -1,131 +1,136 @@
 version: v1
 kind: Spicepod
 name: tpch-write
+
+# Each TPC-H table appears twice:
+#   <table>           reads the source parquet files from S3.
+#   redshift_<table>  is the Redshift table. `access: read_write` lets
+#                     `INSERT INTO redshift_<table> ...` write to Redshift.
 datasets:
-  - from: s3://spiceai-demo-datasets/tpch/customer/
+  - from: s3://spice-datasets-gjezag77s0hu/tpch/customer/
     name: customer
     params:
       file_format: parquet
-    acceleration:
-      enabled: true
-      engine: postgresql
-      refresh_sql: select * from customer limit 1000
-      params:
-        pg_host: ${secrets:PG_HOST}
-        pg_port: 5439
-        pg_sslmode: prefer
-        pg_db: dev
-        pg_user: ${secrets:PG_USER}
-        pg_pass: ${secrets:PG_PASS}
 
-  - from: s3://spiceai-demo-datasets/tpch/lineitem/
+  - from: postgres:public.customer
+    name: redshift_customer
+    access: read_write
+    params:
+      pg_host: ${secrets:PG_HOST}
+      pg_port: 5439
+      pg_sslmode: prefer
+      pg_db: dev
+      pg_user: ${secrets:PG_USER}
+      pg_pass: ${secrets:PG_PASS}
+
+  - from: s3://spice-datasets-gjezag77s0hu/tpch/lineitem/
     name: lineitem
     params:
       file_format: parquet
-    acceleration:
-      enabled: true
-      engine: postgresql
-      refresh_sql: select * from lineitem limit 1000
-      params:
-        pg_host: ${secrets:PG_HOST}
-        pg_port: 5439
-        pg_sslmode: prefer
-        pg_db: dev
-        pg_user: ${secrets:PG_USER}
-        pg_pass: ${secrets:PG_PASS}
 
-  - from: s3://spiceai-demo-datasets/tpch/nation/
+  - from: postgres:public.lineitem
+    name: redshift_lineitem
+    access: read_write
+    params:
+      pg_host: ${secrets:PG_HOST}
+      pg_port: 5439
+      pg_sslmode: prefer
+      pg_db: dev
+      pg_user: ${secrets:PG_USER}
+      pg_pass: ${secrets:PG_PASS}
+
+  - from: s3://spice-datasets-gjezag77s0hu/tpch/nation/
     name: nation
     params:
       file_format: parquet
-    acceleration:
-      enabled: true
-      engine: postgresql
-      refresh_sql: select * from nation limit 1000
-      params:
-        pg_host: ${secrets:PG_HOST}
-        pg_port: 5439
-        pg_sslmode: prefer
-        pg_db: dev
-        pg_user: ${secrets:PG_USER}
-        pg_pass: ${secrets:PG_PASS}
 
-  - from: s3://spiceai-demo-datasets/tpch/orders/
+  - from: postgres:public.nation
+    name: redshift_nation
+    access: read_write
+    params:
+      pg_host: ${secrets:PG_HOST}
+      pg_port: 5439
+      pg_sslmode: prefer
+      pg_db: dev
+      pg_user: ${secrets:PG_USER}
+      pg_pass: ${secrets:PG_PASS}
+
+  - from: s3://spice-datasets-gjezag77s0hu/tpch/orders/
     name: orders
     params:
       file_format: parquet
-    acceleration:
-      enabled: true
-      engine: postgresql
-      refresh_sql: select * from orders limit 1000
-      params:
-        pg_host: ${secrets:PG_HOST}
-        pg_port: 5439
-        pg_sslmode: prefer
-        pg_db: dev
-        pg_user: ${secrets:PG_USER}
-        pg_pass: ${secrets:PG_PASS}
 
-  - from: s3://spiceai-demo-datasets/tpch/part/
+  - from: postgres:public.orders
+    name: redshift_orders
+    access: read_write
+    params:
+      pg_host: ${secrets:PG_HOST}
+      pg_port: 5439
+      pg_sslmode: prefer
+      pg_db: dev
+      pg_user: ${secrets:PG_USER}
+      pg_pass: ${secrets:PG_PASS}
+
+  - from: s3://spice-datasets-gjezag77s0hu/tpch/part/
     name: part
     params:
       file_format: parquet
-    acceleration:
-      enabled: true
-      engine: postgresql
-      refresh_sql: select * from part limit 1000
-      params:
-        pg_host: ${secrets:PG_HOST}
-        pg_port: 5439
-        pg_sslmode: prefer
-        pg_db: dev
-        pg_user: ${secrets:PG_USER}
-        pg_pass: ${secrets:PG_PASS}
 
-  - from: s3://spiceai-demo-datasets/tpch/partsupp/
+  - from: postgres:public.part
+    name: redshift_part
+    access: read_write
+    params:
+      pg_host: ${secrets:PG_HOST}
+      pg_port: 5439
+      pg_sslmode: prefer
+      pg_db: dev
+      pg_user: ${secrets:PG_USER}
+      pg_pass: ${secrets:PG_PASS}
+
+  - from: s3://spice-datasets-gjezag77s0hu/tpch/partsupp/
     name: partsupp
     params:
       file_format: parquet
-    acceleration:
-      enabled: true
-      engine: postgresql
-      refresh_sql: select * from partsupp limit 1000
-      params:
-        pg_host: ${secrets:PG_HOST}
-        pg_port: 5439
-        pg_sslmode: prefer
-        pg_db: dev
-        pg_user: ${secrets:PG_USER}
-        pg_pass: ${secrets:PG_PASS}
 
-  - from: s3://spiceai-demo-datasets/tpch/region/
+  - from: postgres:public.partsupp
+    name: redshift_partsupp
+    access: read_write
+    params:
+      pg_host: ${secrets:PG_HOST}
+      pg_port: 5439
+      pg_sslmode: prefer
+      pg_db: dev
+      pg_user: ${secrets:PG_USER}
+      pg_pass: ${secrets:PG_PASS}
+
+  - from: s3://spice-datasets-gjezag77s0hu/tpch/region/
     name: region
     params:
       file_format: parquet
-    acceleration:
-      enabled: true
-      engine: postgresql
-      refresh_sql: select * from region limit 1000
-      params:
-        pg_host: ${secrets:PG_HOST}
-        pg_port: 5439
-        pg_sslmode: prefer
-        pg_db: dev
-        pg_user: ${secrets:PG_USER}
-        pg_pass: ${secrets:PG_PASS}
 
-  - from: s3://spiceai-demo-datasets/tpch/supplier/
+  - from: postgres:public.region
+    name: redshift_region
+    access: read_write
+    params:
+      pg_host: ${secrets:PG_HOST}
+      pg_port: 5439
+      pg_sslmode: prefer
+      pg_db: dev
+      pg_user: ${secrets:PG_USER}
+      pg_pass: ${secrets:PG_PASS}
+
+  - from: s3://spice-datasets-gjezag77s0hu/tpch/supplier/
     name: supplier
     params:
       file_format: parquet
-    acceleration:
-      enabled: true
-      engine: postgresql
-      refresh_sql: select * from supplier limit 1000
-      params:
-        pg_host: ${secrets:PG_HOST}
-        pg_port: 5439
-        pg_sslmode: prefer
-        pg_db: dev
-        pg_user: ${secrets:PG_USER}
-        pg_pass: ${secrets:PG_PASS}
+
+  - from: postgres:public.supplier
+    name: redshift_supplier
+    access: read_write
+    params:
+      pg_host: ${secrets:PG_HOST}
+      pg_port: 5439
+      pg_sslmode: prefer
+      pg_db: dev
+      pg_user: ${secrets:PG_USER}
+      pg_pass: ${secrets:PG_PASS}
