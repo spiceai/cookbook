@@ -1,5 +1,6 @@
 ca.key
 ca.pem
+ca.srl
 spiced.crt
 spiced.csr
 spiced.key
