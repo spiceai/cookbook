@@ -13,7 +13,7 @@ This recipe demonstrates using Elasticsearch as a unified backend for both **ful
 ## Prerequisites
 
 - [Spice CLI](https://docs.spiceai.org/getting-started) installed
-- **Spice built with Elasticsearch support**: the Elasticsearch search/index engine is _not_ included in the released binaries. Build and run Spice with the `elasticsearch` feature enabled, e.g. `cargo run --release --features elasticsearch -p spiced`. Without it, Spice silently falls back to its built-in local full-text/vector index and this recipe will not use Elasticsearch. See the [Elasticsearch documentation](https://spiceai.org/docs/components/data-connectors/elasticsearch) for details.
+- **Spice built with Elasticsearch support**: the Elasticsearch search/index engine is _not_ included in the released binaries. Build and run Spice with the `elasticsearch` feature enabled, e.g. `cargo run --release --features elasticsearch -p spiced`. Without it, the `articles` dataset fails to load with `Unknown vector engine '.vectors.engine: elasticsearch'`. See the [Elasticsearch documentation](https://spiceai.org/docs/components/data-connectors/elasticsearch) for details.
 - Docker and Docker Compose installed
 - Python 3 installed
 - OpenAI API key
@@ -27,8 +27,10 @@ Create a `.env.local` file in this directory:
 ```bash
 OPENAI_API_KEY=<your-openai-api-key>
 ELASTIC_USER=elastic
-ELASTIC_PASS=<your-elasticsearch-password>
+ELASTIC_PASS=spiceai
 ```
+
+The `ELASTIC_PASS` value must match `ELASTIC_PASSWORD` in `docker-compose.yml`.
 
 ### Step 2: Start Elasticsearch and generate the sample data
 
@@ -53,6 +55,16 @@ Start Spice from this directory:
 
 ```bash
 spice run
+```
+
+`spice run` starts the installed runtime, which does not include the `elasticsearch` feature. If you built Spice from source, start that `spiced` binary from this directory instead:
+
+```bash
+# In the spiceai repository
+cargo build --release --features elasticsearch -p spiced
+
+# In this directory
+/path/to/spiceai/target/release/spiced
 ```
 
 On startup, Spice automatically:
@@ -295,7 +307,7 @@ Spice exposes a set of Elasticsearch-specific parameters that control how data i
 
 The `spicepod.yaml` in this recipe includes a ready-to-use `x-elasticsearch-fts-tuned` anchor that enables all ingestion controls. To test it, replace the `&elasticsearch_fts` anchor reference with `&elasticsearch_fts_tuned` for the dataset-level and column-level `full_text_search:` entries.
 
-First, add this anchor to your `spicepod.yaml` alongside the existing ones:
+The `spicepod.yaml` already contains this anchor:
 
 ```yaml
 x-elasticsearch-fts-tuned: &elasticsearch_fts_tuned
@@ -342,7 +354,7 @@ Restart Spice to apply the new index configuration:
 spice run
 ```
 
-Spice will create a fresh `fts_index_tuned` index using the tuned settings and bulk-index all documents. Once ready, run the same text search queries as before — results should be identical, with faster indexing observed in the startup logs:
+Spice will create a fresh `fts_index_tuned` index using the tuned settings and bulk-index all documents. Once ready, run the same text search queries as before. The BM25 scores and the order of the results can be different, because the tuned index uses 2 shards:
 
 ```sql
 SELECT id, title, category, _score
@@ -353,6 +365,21 @@ FROM text_search(
 )
 ORDER BY _score DESC
 LIMIT 10;
+```
+
+## Troubleshooting
+
+If the `vector_index` index exists from an earlier run with a different embedding size, Spice cannot write the embeddings. The startup logs show an error similar to:
+
+```console
+Cannot update parameter [dims] from [384] to [1536]
+```
+
+To fix this, remove the Elasticsearch volume and start again:
+
+```bash
+docker compose down -v
+docker compose up -d
 ```
 
 ## How It Works

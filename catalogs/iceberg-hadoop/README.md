@@ -28,6 +28,12 @@ Use the provided Docker Compose file to start a RustFS server, create the `hadoo
 docker compose up -d
 ```
 
+The `setup-hadoop` container loads the dataset. Wait until `docker compose ps` shows `setup-hadoop` as `(healthy)` before you start Spice:
+
+```bash
+docker compose ps
+```
+
 ## Step 2: Start the Spice Runtime.
 
 Once Docker has finished starting, enter into the provided spicepod directory and start the Spice Runtime:
