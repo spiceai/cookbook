@@ -11,7 +11,7 @@ Use the [Spice Dotnet SDK](https://github.com/spiceai/spice-dotnet) to query Spi
 
 ## Prerequisites
 
-- [.NET SDK](https://dotnet.microsoft.com/en-us/download) compatible with `net10.0`
+- [.NET SDK](https://dotnet.microsoft.com/en-us/download) 10 or later. The sample targets `net10.0`. When the .NET 10 runtime is not installed, it runs on the next newer .NET runtime.
 - [Spice CLI](https://docs.spiceai.org/getting-started) for local mode
 
 ## Local Quick Start
