@@ -48,14 +48,14 @@ kind: Spicepod
 name: sales-bi
 
 datasets:
-  - from: s3://spiceai-demo-datasets/cleaned_sales_data.parquet
+  - from: s3://spice-datasets-gjezag77s0hu/fts_test1/cleaned_sales_data.parquet
     name: cleaned_sales_data_accelerated
     acceleration:
       enabled: true
       refresh_check_interval: 10s
       refresh_mode: full
 
-  - from: s3://spiceai-demo-datasets/cleaned_sales_data.parquet
+  - from: s3://spice-datasets-gjezag77s0hu/fts_test1/cleaned_sales_data.parquet
     name: cleaned_sales_data
 ```
 

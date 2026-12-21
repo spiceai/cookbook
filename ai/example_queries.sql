@@ -137,6 +137,7 @@ SELECT
   COUNT(*) as count
 FROM taxi_zones
 WHERE Borough = 'Queens'
+GROUP BY zone_type
 LIMIT 20;
 
 

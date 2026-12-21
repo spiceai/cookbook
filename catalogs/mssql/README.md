@@ -19,7 +19,7 @@ cd cookbook/catalogs/mssql
 docker compose up -d
 ```
 
-Wait for the init container to finish (usually 2–5 minutes):
+Wait for the init container to finish. This usually takes 2–5 minutes. On Apple Silicon, it can take about 10 minutes, because the SQL Server image is available only for `linux/amd64` and runs in emulation.
 
 ```bash
 docker compose logs -f mssql-init
@@ -140,9 +140,12 @@ SHOW TABLES;
 | ms            | dbo          | partsupp     | BASE TABLE |
 | ms            | dbo          | orders       | BASE TABLE |
 | ms            | dbo          | lineitem     | BASE TABLE |
+| spice         | runtime      | metrics      | BASE TABLE |
 | spice         | runtime      | task_history | BASE TABLE |
 +---------------+--------------+--------------+------------+
 ```
+
+The order of the rows can be different.
 
 Query a table using the three-part `catalog.schema.table` name:
 

@@ -14,7 +14,7 @@ datasets:
       mode: file
       refresh_mode: append
 
-  - from: s3://spiceai-demo-datasets/tpch/customer/
+  - from: s3://spice-datasets-gjezag77s0hu/tpch/customer/
     name: customer
     params:
       file_format: parquet
@@ -23,13 +23,13 @@ datasets:
       engine: cayenne
       mode: file
 
-  - from: s3://spiceai-demo-datasets/tpch/nation/
+  - from: s3://spice-datasets-gjezag77s0hu/tpch/nation/
     name: nation
     params:
       file_format: parquet
     acceleration: *acceleration_defaults
 
-  - from: s3://spiceai-demo-datasets/tpch/supplier/
+  - from: s3://spice-datasets-gjezag77s0hu/tpch/supplier/
     name: supplier
     params:
       file_format: parquet

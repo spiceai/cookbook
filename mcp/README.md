@@ -28,6 +28,8 @@ SPICE_ALLOWED_DIR="{directory the fs MCP tool is allowed to access}"
 
 For this recipe, `SPICE_ALLOWED_DIR` should be set to allow access to this cookbook directory - like `SPICE_ALLOWED_DIR="./"`.
 
+> **Read-write API key (Spice `v2.5+`):** Tools from an MCP server can change data or act outside Spice, so only a read-write API key can list or call them. A key with no suffix is read-only. The `spicepod.yaml` adds the `:rw` suffix after the secret (`${ secrets:API_KEY }:rw`), so keep `API_KEY` without a suffix. Requests still send `x-api-key: foobar`. On `v2.4.x` and earlier, the `:rw` suffix is not necessary.
+
 3. Start Spice
 
 ```bash
@@ -41,31 +43,31 @@ curl -H 'x-api-key: foobar' http://127.0.0.1:8090/v1/tools | jq '.[].name'
 ```
 
 ```bash
-"sql"
-"top_n_sample"
-"load_memory"
-"store_memory"
-"random_sample"
-"get_current_datetime"
-"fs__read_file"
-"fs__read_text_file"
-"fs__read_media_file"
-"fs__read_multiple_files"
-"fs__write_file"
-"fs__edit_file"
+"fs__append_file"
+"fs__copy_file"
 "fs__create_directory"
-"fs__list_directory"
-"fs__list_directory_with_sizes"
 "fs__directory_tree"
-"fs__move_file"
-"fs__search_files"
+"fs__edit_file"
 "fs__get_file_info"
 "fs__list_allowed_directories"
-"list_datasets"
-"table_schema"
-"search"
+"fs__list_directory"
+"fs__list_directory_with_sizes"
+"fs__move_file"
+"fs__read_file"
+"fs__read_media_file"
+"fs__read_multiple_files"
+"fs__read_text_file"
+"fs__search_files"
+"fs__write_file"
+"get_current_datetime"
 "get_readiness"
+"list_datasets"
+"random_sample"
 "sample_distinct_columns"
+"search"
+"sql"
+"table_schema"
+"top_n_sample"
 ```
 
 This shows both the built in tools (e.g. `sql`) and all the tools listed by the MCP server `fs`.
@@ -76,11 +78,12 @@ This shows both the built in tools (e.g. `sql`) and all the tools listed by the 
 
 ```bash
 curl -XPOST -H 'x-api-key: foobar' http://127.0.0.1:8090/v1/tools/fs__list_directory \
-    -d '{"path": "./"}' | jq -r '.[0].text'
+    -d '{"path": "./"}' | jq -r '.content[0].text'
 ```
 
 ```bash
 [FILE] .env
+[DIR] .spice
 [FILE] README.md
 [DIR] child
 [FILE] spicepod.yaml
@@ -187,40 +190,40 @@ curl -H 'x-api-key: foobar' http://127.0.0.1:8091/v1/tools | jq '.[].name'
 ```
 
 ```bash
-"top_n_sample"
-"search"
-"store_memory"
-"spice_mcp__store_memory"
-"spice_mcp__get_readiness"
-"spice_mcp__sample_distinct_columns"
-"spice_mcp__sql"
-"spice_mcp__fs_-_read_file"
-"spice_mcp__fs_-_read_multiple_files"
-"spice_mcp__fs_-_write_file"
-"spice_mcp__fs_-_edit_file"
-"spice_mcp__fs_-_create_directory"
-"spice_mcp__fs_-_list_directory"
-"spice_mcp__fs_-_directory_tree"
-"spice_mcp__fs_-_move_file"
-"spice_mcp__fs_-_search_files"
-"spice_mcp__fs_-_get_file_info"
-"spice_mcp__fs_-_list_allowed_directories"
-"spice_mcp__top_n_sample"
-"spice_mcp__random_sample"
-"spice_mcp__load_memory"
-"spice_mcp__list_datasets"
-"spice_mcp__search"
-"spice_mcp__table_schema"
-"spice_mcp__auto_-_sql"
-"spice_mcp__memory_-_load_memory"
-"spice_mcp__memory_-_store_memory"
-"table_schema"
-"sql"
+"get_current_datetime"
 "get_readiness"
-"sample_distinct_columns"
-"load_memory"
 "list_datasets"
 "random_sample"
+"sample_distinct_columns"
+"search"
+"spice_mcp__fs_-_append_file"
+"spice_mcp__fs_-_copy_file"
+"spice_mcp__fs_-_create_directory"
+"spice_mcp__fs_-_directory_tree"
+"spice_mcp__fs_-_edit_file"
+"spice_mcp__fs_-_get_file_info"
+"spice_mcp__fs_-_list_allowed_directories"
+"spice_mcp__fs_-_list_directory"
+"spice_mcp__fs_-_list_directory_with_sizes"
+"spice_mcp__fs_-_move_file"
+"spice_mcp__fs_-_read_file"
+"spice_mcp__fs_-_read_media_file"
+"spice_mcp__fs_-_read_multiple_files"
+"spice_mcp__fs_-_read_text_file"
+"spice_mcp__fs_-_search_files"
+"spice_mcp__fs_-_write_file"
+"spice_mcp__get_current_datetime"
+"spice_mcp__get_readiness"
+"spice_mcp__list_datasets"
+"spice_mcp__random_sample"
+"spice_mcp__sample_distinct_columns"
+"spice_mcp__search"
+"spice_mcp__sql"
+"spice_mcp__table_schema"
+"spice_mcp__top_n_sample"
+"sql"
+"table_schema"
+"top_n_sample"
 ```
 
 Now you will see the following tools:

@@ -14,7 +14,7 @@ datasets:
       refresh_mode: append
       params:
         file_watcher: enabled
-    time_column: created_at
+    time_column: indexed_at
     time_format: timestamptz
     columns:
      - name: text

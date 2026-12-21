@@ -127,6 +127,7 @@ SHOW TABLES;
 | my            | tpch         | partsupp     | BASE TABLE |
 | my            | tpch         | orders       | BASE TABLE |
 | my            | tpch         | lineitem     | BASE TABLE |
+| spice         | runtime      | metrics      | BASE TABLE |
 | spice         | runtime      | task_history | BASE TABLE |
 +---------------+--------------+--------------+------------+
 ```

@@ -6,7 +6,7 @@ name: federation
 datasets:
   # NYC yellow taxi trips stored as Parquet in a public S3 bucket.
   # Federated to S3 on every query. s3_auth: public skips the AWS credential chain.
-  - from: s3://spiceai-demo-datasets/taxi_trips/2024/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/
     name: taxi_trips
     description: NYC yellow taxi trips from January 2024, stored in S3
     params:
@@ -14,7 +14,7 @@ datasets:
       s3_auth: public
 
   # The same S3 dataset, accelerated locally in memory.
-  - from: s3://spiceai-demo-datasets/taxi_trips/2024/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/
     name: taxi_trips_accelerated
     description: NYC yellow taxi trips from January 2024, stored in S3, locally accelerated
     params:

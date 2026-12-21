@@ -75,6 +75,7 @@ Welcome to the Spice.ai OSS Cookbook—a comprehensive collection of recipes for
 - [MySQL Data Connector](./mysql/connector/README.md)
   - [AWS RDS Aurora (MySQL Compatible)](./mysql/rds-aurora/README.md)
   - [PlanetScale](./mysql/planetscale/README.md)
+- [Azure Blob Storage (ABFS) Data Connector](./abfs/README.md) - Query Parquet files in Azure Blob Storage.
 - [Clickhouse Data Connector](./clickhouse/README.md) - Connect to ClickHouse as a data source.
 - [Databricks Connector](./databricks/README.md) - Delta Lake and Spark Connect.
 - [Delta Lake Connector](./delta-lake/README.md) - Query data from Delta Lake tables.

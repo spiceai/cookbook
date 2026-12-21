@@ -35,7 +35,7 @@ COPY (
       tip_amount,
       total_amount,
       row_number() OVER (ORDER BY tpep_pickup_datetime, total_amount, trip_distance, fare_amount) AS rn
-    FROM read_parquet('https://spiceai-demo-datasets.s3.us-east-1.amazonaws.com/taxi_trips/2024/yellow_tripdata_2024-01.parquet')
+    FROM read_parquet('https://spice-datasets-gjezag77s0hu.s3.us-east-1.amazonaws.com/taxi_trips/2024/yellow_tripdata_2024-01.parquet')
     WHERE passenger_count BETWEEN 1 AND 6
       AND tpep_pickup_datetime >= TIMESTAMP '2024-01-01' AND tpep_pickup_datetime < TIMESTAMP '2024-02-01'
       AND trip_distance > 0 AND fare_amount > 0 AND total_amount > 0 AND tip_amount >= 0

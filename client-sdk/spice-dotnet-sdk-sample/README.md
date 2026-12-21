@@ -11,7 +11,7 @@ Use the [Spice Dotnet SDK](https://github.com/spiceai/spice-dotnet) to query Spi
 
 ## Prerequisites
 
-- [.NET SDK](https://dotnet.microsoft.com/en-us/download) compatible with `net10.0`
+- [.NET SDK](https://dotnet.microsoft.com/en-us/download) 10 or later. The sample targets `net10.0`. When the .NET 10 runtime is not installed, it runs on the next newer .NET runtime.
 - [Spice CLI](https://docs.spiceai.org/getting-started) for local mode
 
 ## Local Quick Start
@@ -36,7 +36,7 @@ Sample runtime logs:
 2025-08-28T21:08:11.148956Z  INFO runtime::flight: Spice Runtime Flight listening on 127.0.0.1:50051
 2025-08-28T21:08:11.151175Z  INFO runtime::init::dataset: Dataset taxi_trips initializing...
 2025-08-28T21:08:11.162604Z  INFO runtime::http: Spice Runtime HTTP listening on 127.0.0.1:8090
-2025-08-28T21:08:12.336410Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spiceai-demo-datasets/taxi_trips/2024/), acceleration (cayenne), results cache enabled.
+2025-08-28T21:08:12.336410Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/), acceleration (cayenne), results cache enabled.
 2025-08-28T21:08:12.338066Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset taxi_trips
 2025-08-28T21:08:20.383434Z  INFO runtime_table::accelerated::refresh_task: Loaded 2,964,624 rows (399.38 MiB) for dataset taxi_trips in 8s 45ms.
 2025-08-28T21:08:20.455383Z  INFO runtime: All components are loaded. Spice runtime is ready!

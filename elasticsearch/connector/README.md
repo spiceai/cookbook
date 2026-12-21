@@ -1,6 +1,6 @@
 # Elasticsearch Data Connector
 
-Works with `v2.0+`
+Works with `v2.0+` builds that include the `elasticsearch` feature. The released Spice binaries and Docker images do not include it (see [Prerequisites](#prerequisites)).
 
 This recipe demonstrates how to query Elasticsearch indices from Spice using federated SQL. It includes:
 
@@ -42,6 +42,18 @@ In a new terminal, start the Spice runtime:
 ```bash
 spice run
 ```
+
+`spice run` starts the installed runtime, which does not include the connector. If you built Spice from source, start that `spiced` binary from this directory instead:
+
+```bash
+# In the spiceai repository
+cargo build --release --features elasticsearch -p spiced
+
+# In this directory
+/path/to/spiceai/target/release/spiced
+```
+
+Without the connector, each dataset fails to load with `Unknown data connector 'elasticsearch'`.
 
 ### Step 4: Open the Spice SQL REPL
 

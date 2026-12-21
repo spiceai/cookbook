@@ -21,7 +21,7 @@ The 0.8B, 2B and 4B models also fit, with the same spicepod shape and Unsloth re
 - An Apple silicon Mac with 16 GB or more unified memory. Spice's llama.cpp engine runs the model on the GPU through Metal.
 - The [Spice CLI](https://spiceai.org/docs/installation). `spice version` must report a runtime with the `+models.metal` suffix and the llama.cpp GGUF engine. Spice installs the Metal build on Apple silicon by default. No release includes the engine yet, so every release refuses this model. Run `spice upgrade` once a release that includes it ships; until then, use a trunk build (see [Using a trunk build](#using-a-trunk-build)).
 - 7 GB of free disk for the model, which Spice downloads into the Hugging Face cache at `~/.cache/huggingface/hub`.
-- Network access to `huggingface.co` and to the public S3 bucket `spiceai-demo-datasets`. No Hugging Face account is needed.
+- Network access to `huggingface.co` and to the public S3 bucket `spice-datasets-gjezag77s0hu`. No Hugging Face account is needed.
 
 ## Memory
 
@@ -51,7 +51,7 @@ kind: Spicepod
 name: qwen3.5
 
 datasets:
-  - from: s3://spiceai-demo-datasets/taxi_trips/2024/
+  - from: s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/
     name: taxi_trips
     description: NYC yellow taxi trips, 2024
     params:
@@ -94,7 +94,7 @@ The first start downloads the model (6.0 GB) into the Hugging Face cache and rea
 ...
 2026-10-26T02:45:15.066497Z  INFO huggingface_hub::snapshot: Downloaded model 'qwen3.5' from Hugging Face repo 'unsloth/Qwen3.5-9B-GGUF' in 14 min 46 s.
 2026-10-26T02:45:19.045839Z  INFO runtime::init::model: Model [qwen3.5] deployed, ready for inferencing
-2026-10-26T02:47:20.273463Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spiceai-demo-datasets/taxi_trips/2024/), acceleration (cayenne), results cache enabled. duration_ms=345
+2026-10-26T02:47:20.273463Z  INFO runtime::init::dataset: Dataset taxi_trips registered (s3://spice-datasets-gjezag77s0hu/taxi_trips/2024/), acceleration (cayenne), results cache enabled. duration_ms=345
 2026-10-26T02:47:20.274611Z  INFO runtime_table::accelerated::refresh_task: Loading data for dataset taxi_trips
 2026-10-26T02:47:37.399751Z  INFO runtime_table::accelerated::refresh_task: Loaded 2,964,624 rows (398.60 MiB) for dataset taxi_trips in 17s 125ms.
 2026-10-26T02:47:37.400000Z  INFO runtime: All components are loaded. Spice runtime is ready!

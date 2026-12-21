@@ -53,12 +53,12 @@ The TPC-H schema includes the following foreign key relationships:
 | `lineitem` | `l_orderkey`                   | `orders(o_orderkey)`            |
 | `lineitem` | `(l_partkey, l_suppkey)`       | `partsupp(ps_partkey, ps_suppkey)` |
 
-## Step 2. Create a new directory and initialize a Spicepod
+## Step 2. Go to the Spicepod directory
+
+The `postgres-catalog-recipe` directory is included in this recipe. It contains the `spicepod.yaml` from Step 4 and a `.env.example` file.
 
 ```bash
-mkdir postgres-catalog-recipe
 cd postgres-catalog-recipe
-spice init
 ```
 
 ## Step 3. Configure credentials
@@ -69,7 +69,7 @@ Create a `.env` file with the database credentials:
 echo "PG_USER=postgres" > .env
 ```
 
-## Step 4. Add the PostgreSQL Catalog Connector to `spicepod.yaml`
+## Step 4. Examine the PostgreSQL Catalog Connector in `spicepod.yaml`
 
 ```yaml
 version: v1
@@ -174,7 +174,7 @@ ORDER BY l_returnflag, l_linestatus;
 ```
 +--------------+--------------+---------------+-----------------+-------------------+---------------------+---------------+---------------+---------------+-------------+
 | l_returnflag | l_linestatus |    sum_qty    |  sum_base_price |   sum_disc_price  |      sum_charge     |    avg_qty    |   avg_price   |    avg_disc   | count_order |
-|    varchar   |    varchar   | decimal(25,2) |  decimal(25,2)  |   decimal(38,4)   |    decimal(38,6)    | decimal(19,6) | decimal(19,6) | decimal(19,6) |    int64    |
+|    varchar   |    varchar   | decimal(25,2) |  decimal(25,2)  |   decimal(38,4)   |    decimal(38,6)    | decimal(19,2) | decimal(19,6) | decimal(19,2) |    int64    |
 +--------------+--------------+---------------+-----------------+-------------------+---------------------+---------------+---------------+---------------+-------------+
 | A            | F            | 37734107.00   | 56586554400.73  | 53758257134.8700  | 55909065222.827692  | 25.522006     | 38273.129735  | 0.049985      | 1478493     |
 | N            | F            | 991417.00     | 1487504710.38   | 1413082168.0541   | 1469649223.194375   | 25.516472     | 38284.467761  | 0.050093      | 38854       |
@@ -203,33 +203,33 @@ ORDER BY r.r_name, num_customers DESC, nation;
 ```
 +-------------+----------------+---------------+---------------+
 |   region    |     nation     | num_customers |  avg_balance  |
-|   varchar   |    varchar     |     int64     | decimal(19,6) |
+|   varchar   |    varchar     |     int64     | decimal(19,2) |
 +-------------+----------------+---------------+---------------+
-| AFRICA      | KENYA          | 5992          | 4573.860000   |
-| AFRICA      | MOZAMBIQUE     | 5974          | 4523.420000   |
-| AFRICA      | ETHIOPIA       | 5952          | 4467.370000   |
-| AFRICA      | ALGERIA        | 5925          | 4442.700000   |
-| AFRICA      | MOROCCO        | 5921          | 4496.790000   |
-| AMERICA     | CANADA         | 6020          | 4489.260000   |
-| AMERICA     | BRAZIL         | 5999          | 4471.020000   |
-| AMERICA     | UNITED STATES  | 5983          | 4565.650000   |
-| AMERICA     | ARGENTINA      | 5975          | 4485.000000   |
-| AMERICA     | PERU           | 5975          | 4444.570000   |
-| ASIA        | INDONESIA      | 6161          | 4533.430000   |
-| ASIA        | INDIA          | 6042          | 4517.320000   |
-| ASIA        | CHINA          | 6024          | 4438.950000   |
-| ASIA        | VIETNAM        | 6008          | 4507.660000   |
-| ASIA        | JAPAN          | 5948          | 4522.270000   |
-| EUROPE      | FRANCE         | 6100          | 4436.010000   |
-| EUROPE      | ROMANIA        | 6100          | 4544.850000   |
-| EUROPE      | RUSSIA         | 6078          | 4517.580000   |
-| EUROPE      | UNITED KINGDOM | 6011          | 4514.660000   |
-| EUROPE      | GERMANY        | 5908          | 4452.740000   |
-| MIDDLE EAST | JORDAN         | 6033          | 4457.380000   |
-| MIDDLE EAST | IRAN           | 6009          | 4467.340000   |
-| MIDDLE EAST | EGYPT          | 5995          | 4520.490000   |
-| MIDDLE EAST | IRAQ           | 5963          | 4514.440000   |
-| MIDDLE EAST | SAUDI ARABIA   | 5904          | 4480.980000   |
+| AFRICA      | KENYA          | 5992          | 4573.86       |
+| AFRICA      | MOZAMBIQUE     | 5974          | 4523.42       |
+| AFRICA      | ETHIOPIA       | 5952          | 4467.37       |
+| AFRICA      | ALGERIA        | 5925          | 4442.70       |
+| AFRICA      | MOROCCO        | 5921          | 4496.79       |
+| AMERICA     | CANADA         | 6020          | 4489.26       |
+| AMERICA     | BRAZIL         | 5999          | 4471.02       |
+| AMERICA     | UNITED STATES  | 5983          | 4565.65       |
+| AMERICA     | ARGENTINA      | 5975          | 4485.00       |
+| AMERICA     | PERU           | 5975          | 4444.57       |
+| ASIA        | INDONESIA      | 6161          | 4533.43       |
+| ASIA        | INDIA          | 6042          | 4517.32       |
+| ASIA        | CHINA          | 6024          | 4438.95       |
+| ASIA        | VIETNAM        | 6008          | 4507.66       |
+| ASIA        | JAPAN          | 5948          | 4522.27       |
+| EUROPE      | FRANCE         | 6100          | 4436.01       |
+| EUROPE      | ROMANIA        | 6100          | 4544.85       |
+| EUROPE      | RUSSIA         | 6078          | 4517.58       |
+| EUROPE      | UNITED KINGDOM | 6011          | 4514.66       |
+| EUROPE      | GERMANY        | 5908          | 4452.74       |
+| MIDDLE EAST | JORDAN         | 6033          | 4457.38       |
+| MIDDLE EAST | IRAN           | 6009          | 4467.34       |
+| MIDDLE EAST | EGYPT          | 5995          | 4520.49       |
+| MIDDLE EAST | IRAQ           | 5963          | 4514.44       |
+| MIDDLE EAST | SAUDI ARABIA   | 5904          | 4480.98       |
 +-------------+----------------+---------------+---------------+
 
 Time: 0.102868 seconds. 25 rows.

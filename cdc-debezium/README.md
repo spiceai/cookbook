@@ -138,6 +138,14 @@ Spice.ai runtime starting...
 2024-07-29T23:22:04.331209Z  INFO runtime::init::dataset: Dataset cdc registered (debezium:cdc.public.customer_addresses), acceleration (cayenne:file, changes), results cache enabled.
 ```
 
+After a restart, Spice needs about 45 seconds to load the `cdc` dataset. During this time, queries return this error:
+
+```console
+Query Error: Acceleration not ready; loading initial data for cdc
+```
+
+Wait until the runtime logs `All components are loaded. Spice runtime is ready!`, then query the data again.
+
 ## Clean up
 
 To stop and remove the Docker containers/volumes that were created, run:

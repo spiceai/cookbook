@@ -1,0 +1,19 @@
+version: v1
+kind: Spicepod
+name: abfs
+
+datasets:
+  # Queried in place: every query reads the Parquet files from Azure Blob Storage.
+  - from: abfs://data/tpch/customer/
+    name: customer
+    params: &abfs_params
+      file_format: parquet
+      abfs_account: spiceaidemodatasets
+      abfs_skip_signature: true
+
+  # Accelerated: Spice loads the files once and answers queries locally.
+  - from: abfs://data/tpch/orders/
+    name: orders
+    params: *abfs_params
+    acceleration:
+      enabled: true

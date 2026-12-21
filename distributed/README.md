@@ -39,6 +39,14 @@ spice cluster tls add scheduler1
 spice cluster tls add executor1
 ```
 
+If the certificates already exist in `~/.spice/pki`, `spice cluster tls init` and `spice cluster tls add` ask before they overwrite them:
+
+```console
+CA certificate already exists. Overwrite (y/n)?
+```
+
+Enter `n` to keep the existing certificates.
+
 ### Step 3: Start the Spice Scheduler
 
 Start the Spice scheduler by providing the cluster certificates and cluster mode:
@@ -186,25 +194,22 @@ Time: 1.50428063 seconds. 10 rows.
 ```
 
 Observing the logs from the scheduler and executor shows the scheduler queuing and planning the
-job, and the executor receiving and executing its tasks:
+job, and the executor receiving and executing its task:
 
 ```console
-2026-08-02T12:11:48.340741Z  INFO ballista_scheduler::scheduler_server::query_stage_scheduler: Job 019FC-263-30F-124214 queued with name "019FC-263-30F-124214"
-2026-08-02T12:11:48.722226Z  INFO ballista_scheduler::planner: planning query stages for job 019FC-263-30F-124214
-2026-08-02T12:11:49.251477Z  INFO ballista_scheduler::state::execution_graph: Job 019FC-263-30F-124214 is success, finalizing output partitions
-2026-08-02T12:11:49.251561Z  INFO ballista_scheduler::scheduler_server::query_stage_scheduler: Job 019FC-263-30F-124214 success
+2026-12-16T04:00:13.937186Z  INFO ballista_scheduler::scheduler_server::query_stage_scheduler: Job queued: [01A27-D02-046-04796E]
+2026-12-16T04:00:17.834392Z  INFO ballista_scheduler::planner: planning query stages for job 01A27-D02-046-04796E
+2026-12-16T04:00:21.019708Z  INFO ballista_scheduler::state::execution_graph: Job 01A27-D02-046-04796E is success, finalizing output partitions
+2026-12-16T04:00:21.019996Z  INFO ballista_scheduler::scheduler_server::query_stage_scheduler: Job finished successfully: [01A27-D02-046-04796E]
 ```
 
 ```console
-2026-08-02T12:11:48.728085Z  INFO ballista_executor::execution_loop: Received task: [TID 0 019FC-263-30F-124214/1.0/0.0]
-2026-08-02T12:11:48.728685Z  INFO ballista_executor::execution_loop: Received task: [TID 1 019FC-263-30F-124214/1.0/1.0]
-2026-08-02T12:11:49.047274Z  INFO ballista_executor::execution_loop: Done with task TID 0 019FC-263-30F-124214/1.0/0.0
-2026-08-02T12:11:49.074492Z  INFO ballista_executor::execution_loop: Done with task TID 1 019FC-263-30F-124214/1.0/1.0
-2026-08-02T12:11:49.146964Z  INFO ballista_executor::execution_loop: Received task: [TID 2 019FC-263-30F-124214/2.0/0.0]
-2026-08-02T12:11:49.148574Z  INFO ballista_core::execution_plans::shuffle_writer: Executed partition 0 in 0 seconds. Statistics: numBatches=Some(1), numRows=Some(10), numBytes=Some(65910)
-2026-08-02T12:11:49.148640Z  INFO ballista_executor::execution_loop: Done with task TID 2 019FC-263-30F-124214/2.0/0.0
-2026-08-02T12:11:49.148703Z  INFO ballista_executor: Task 2 finished with operator_metrics array size 3
+2026-12-16T04:00:17.848653Z  INFO ballista_executor::execution_loop: Received task: [TID 01A27-D02-046-04796E/1.0/0.0]
+2026-12-16T04:00:20.945058Z  INFO ballista_core::execution_plans::shuffle_writer: Shuffle write for job 01A27-D02-046-04796E stage 1 task 0 drained 1 partitions (arrow_ipc) in 3s
+2026-12-16T04:00:20.946708Z  INFO ballista_executor::execution_loop: Finished task : [TID 01A27-D02-046-04796E/1.0/0.0] in 3.09360775s
 ```
+
+A single `limit 10` query runs as one task on one executor.
 
 ### Step 6: Add a Second Executor on the Same Host
 
@@ -236,7 +241,7 @@ The scheduler logs that the cluster has two executors:
 2026-12-07T10:18:16.395488Z  INFO runtime::cluster: Cluster executor slots updated executor_count=2 total_slots=36
 ```
 
-Queries from Step 5 now run tasks on both executors. When two executors share an identity, the scheduler logs this error and sends tasks to only one of them:
+Queries from Step 5 now run tasks on both executors. Each `limit 10` query runs as one task, so run the query several times to see tasks on the second executor. When two executors share an identity, the scheduler logs this error and sends tasks to only one of them:
 
 ```console
 2026-12-07T10:18:31.579491Z ERROR runtime::cluster::service: Another running instance uses SPICE_INSTANCE_ID 'my-host' at state location 'file:///tmp/spice-cluster/'. Give each instance its own SPICE_INSTANCE_ID (for example the pod name).
