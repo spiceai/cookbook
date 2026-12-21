@@ -62,12 +62,10 @@ show tables;
 | uc            | samples      | customers    | BASE TABLE |
 | uc            | samples      | orders       | BASE TABLE |
 | uc            | samples      | order_items  | BASE TABLE |
+| spice         | runtime      | metrics      | BASE TABLE |
 | spice         | runtime      | task_history | BASE TABLE |
 +---------------+--------------+--------------+------------+
 ```
-
-`show tables` also lists the `information_schema` views (`tables`, `views`, `columns`, `df_settings`, `schemata`,
-`routines`, `parameters`) of each catalog.
 
 ```sql
 SELECT * FROM uc.samples.customers LIMIT 5;
@@ -141,7 +139,7 @@ ORDER BY revenue DESC;
 Stop all services:
 
 ```bash
-docker compose down -v
+docker compose down -v --rmi local
 ```
 
 ## How It Works

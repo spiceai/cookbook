@@ -30,6 +30,8 @@ cd cookbook/cqrs
 
 `make`
 
+`Dockerfile.spiceai` installs the latest Spice release from GitHub. The recipe tests that release, not the Spice version installed on your machine. To test a different version, change `Dockerfile.spiceai` to download that release.
+
 then call the rankings API
 `curl localhost:9999/ranking`
 

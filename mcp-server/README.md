@@ -78,7 +78,6 @@ spice run
 Spice loads GitHub data into local accelerations and launches the GitHub MCP server subprocess. Expect the initial load to take 20–60 seconds.
 
 ```console
-2026-10-15T06:19:34.157526Z  INFO runtime::auth: Enabled API key authentication
 2026-10-15T06:19:34.172768Z  INFO runtime::http::routes: Enabled API key authentication on HTTP routes
 2026-10-15T06:19:35.575897Z  INFO runtime::init::dataset: Dataset github_issues registered (github:github.com/spiceai/cookbook/issues), acceleration (cayenne, 300s refresh), results cache enabled. duration_ms=284
 2026-10-15T06:19:35.727830Z  INFO runtime::init::dataset: Dataset github_commits registered (github:github.com/spiceai/cookbook/commits), acceleration (cayenne), results cache enabled. duration_ms=353
@@ -171,9 +170,17 @@ Once connected, ask your AI assistant questions like:
 
 ### SQL against the accelerated data (direct API)
 
-The `/v1/tools/sql` endpoint returns a JSON string containing the serialized row
-array. Pipe the response through `jq 'fromjson'` to decode it into a JSON array.
-The examples below show the raw response; row counts depend on the GitHub data.
+The `/v1/tools/sql` endpoint returns a JSON object with a `columns` array of
+column names and a `rows` array that holds one array of values per row. Row
+counts depend on the GitHub data.
+
+The `sql` tool is built for AI assistants, so it returns at most 100 rows. When a
+result has more, the response also includes `"truncated": true` and a `message`
+asking for an aggregate or narrower query. To get every row, query `/v1/sql`
+instead.
+
+> Spice `v2.4` and earlier returned a JSON string that held an array of row
+> objects, such as `"[{\"state\":\"OPEN\",\"n\":1}]"`, decoded with `jq 'fromjson'`.
 
 Count issues by state:
 
@@ -185,7 +192,7 @@ curl -s -XPOST http://127.0.0.1:8090/v1/tools/sql \
 ```
 
 ```json
-"[{\"state\":\"OPEN\",\"n\":1},{\"state\":\"CLOSED\",\"n\":1}]"
+{"columns":["state","n"],"rows":[["OPEN",1],["CLOSED",1]]}
 ```
 
 Top contributors by commits (example response shown for two contributors):
@@ -198,7 +205,7 @@ curl -s -XPOST http://127.0.0.1:8090/v1/tools/sql \
 ```
 
 ```json
-"[{\"author_name\":\"Sergei Grebnov\",\"commits\":74},{\"author_name\":\"Luke Kim\",\"commits\":45}]"
+{"columns":["author_name","commits"],"rows":[["Sergei Grebnov",74],["Luke Kim",45]]}
 ```
 
 PRs merged in the last 7 days:

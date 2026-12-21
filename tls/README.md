@@ -200,7 +200,8 @@ Time: 0.013186875 seconds. 5 rows.
 ## Clean up
 
 ```bash
-rm ca.key ca.pem spiced.key spiced.csr spiced.crt postgres.key postgres.csr postgres.crt
+rm ca.key ca.pem ca.srl spiced.key spiced.csr spiced.crt postgres.key postgres.csr postgres.crt
+rm -rf .spice
 docker compose down
 ```
 

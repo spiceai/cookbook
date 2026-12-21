@@ -55,10 +55,10 @@ def process_batch(records):
     # Normalize all records to ensure consistent schema
     normalized_records = [normalize_record(record['record'], record['rkey']) for record in records]
 
-    # createdAt is set by the posting client and can be hours in the future. Spice's
-    # append refresh only loads rows newer than the newest created_at it already has,
-    # so one future-dated post would stop all later posts from being ingested.
-    cutoff = datetime.now(timezone.utc) + timedelta(minutes=1)
+    # createdAt is set by the posting client and can be hours in the future. A
+    # future-dated post would rank first in every recency-boosted search, so skip it.
+    now = datetime.now(timezone.utc)
+    cutoff = now + timedelta(minutes=1)
     kept = [r for r in normalized_records if r['created_at'] is None or r['created_at'] <= cutoff]
     if len(kept) < len(normalized_records):
         logger.info(f"SKIPPED {len(normalized_records) - len(kept)} FUTURE-DATED ROWS")
@@ -66,8 +66,12 @@ def process_batch(records):
     if not normalized_records:
         return 0
 
-    # Create DataFrame from normalized records
-    df = pl.DataFrame(normalized_records)
+    # Spice's append refresh loads only rows newer than the newest `indexed_at` it has.
+    # Posts arrive out of `created_at` order, so `created_at` cannot be that watermark:
+    # every batch gets the time it was written instead, which always increases.
+    df = pl.DataFrame(normalized_records).with_columns(
+        pl.lit(now).dt.cast_time_unit('us').alias('indexed_at')
+    )
 
     # Check if parquet file exists
     parquet_path = Path(PARQUET_FILE)
@@ -84,9 +88,13 @@ def process_batch(records):
         for col in existing_columns - new_columns:
             df = df.with_columns(pl.lit('').alias(col))
 
-        # Add missing columns to existing df with empty values
+        # Add missing columns to existing df with empty values. A file written before
+        # `indexed_at` existed uses `created_at` for it.
         for col in new_columns - existing_columns:
-            existing_df = existing_df.with_columns(pl.lit('').alias(col))
+            if col == 'indexed_at':
+                existing_df = existing_df.with_columns(pl.col('created_at').alias(col))
+            else:
+                existing_df = existing_df.with_columns(pl.lit('').alias(col))
 
         # Ensure column order matches
         df = df.select(sorted(df.columns))

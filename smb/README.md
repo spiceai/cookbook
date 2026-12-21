@@ -6,7 +6,7 @@ This recipe demonstrates how to configure a Spice dataset to connect to SMB (Ser
 
 ## Prerequisites
 
-- An SMB/CIFS file server (Windows Server, Samba, NAS device, or Azure Files)
+- An SMB file server that supports SMB 3.1.1 (Windows Server 2016 or later, Samba, a NAS device, or Azure Files)
 - Network access to the SMB server (port 445 by default)
 - User credentials with read access to the target share
 - Spice.ai runtime ([Getting Started](https://docs.spiceai.org/getting-started))
@@ -28,7 +28,7 @@ Create a `data` directory and download a sample Parquet file (the TPC-H `nation`
 
 ```bash
 mkdir -p data
-curl -o data/nation.parquet https://spiceai-demo-datasets.s3.amazonaws.com/tpch/nation/nation.parquet
+curl -o data/nation.parquet https://spice-datasets-gjezag77s0hu.s3.amazonaws.com/tpch/nation/nation.parquet
 ```
 
 You can add other Parquet files to the `data` directory too. The spicepod reads the share with `file_format: parquet`, so other formats need a matching `file_format`.
@@ -276,11 +276,11 @@ Acceleration is recommended for frequently queried data, as SMB operations invol
 
 ## Supported SMB Versions
 
-The SMB connector supports SMB protocols 2.0, 2.1, 3.0, and 3.1.1, and is compatible with:
+The SMB connector requires SMB 3.1.1, the only protocol version it negotiates. A server that offers only SMB 2.0, 2.1, or 3.0 cannot be used. It is compatible with:
 
-- Windows Server file shares
-- Samba servers (Linux/Unix)
-- NAS devices (Synology, QNAP, etc.)
+- Windows Server 2016 or later file shares
+- Samba servers (Linux/Unix) that support SMB 3.1.1
+- NAS devices (Synology, QNAP, etc.) configured for SMB 3.1.1
 - Azure Files
 
 ---

@@ -344,7 +344,7 @@ Private datasets, and gated datasets whose access conditions you must accept fir
 
    Setting `hf_token` is optional. When a dataset doesn't set it, the connector loads the token from the `hf_token` secret, which the default `env` secret store reads from `HF_TOKEN` in `.env.local` or in the environment. A token in `.env.local` therefore applies to every Hugging Face dataset in the Spicepod. Authenticated requests also get higher Hub rate limits.
 
-   Spice builds that include [spiceai/spiceai#15442](https://github.com/spiceai/spiceai/pull/15442), which is on `trunk` but not in v2.4.0 or v2.4.1, also use the token order of the `hf` CLI: without the `hf_token` secret, the connector uses `HF_TOKEN` or `HUGGING_FACE_HUB_TOKEN` from the environment, then the token that `hf auth login` saves in `~/.cache/huggingface/token`. v2.4 releases read neither `HUGGING_FACE_HUB_TOKEN` nor that file.
+   Spice v2.4 reads the token only from `hf_token` or the `hf_token` secret. It does not read `HUGGING_FACE_HUB_TOKEN` or the token that `hf auth login` saves in `~/.cache/huggingface/token`, so set `HF_TOKEN` even when the `hf` CLI is already logged in.
 
 4. Stop `spice run` with `Ctrl+C` and start it again, so that it loads the token from `.env.local`.
 
@@ -357,8 +357,6 @@ Without access, a dataset fails to load, and `spice datasets` reports why. For e
 
 When `hf_token` is set but can't read the dataset, the message reads `... is gated: accept its access conditions at ...` instead.
 
-Builds that include spiceai/spiceai#15442 print ``... is gated and no token is set: accept its access conditions at ..., then set `hf_token`, set `HF_TOKEN`, or run `hf auth login`.`` when no token is found. When a token can't read the dataset, they print `... is gated: accept its access conditions at ... with the account the token from '~/.cache/huggingface/token' belongs to`, which names where the token came from: `hf_token`, `HF_TOKEN`, or the file `hf auth login` saved.
-
 ## Troubleshooting
 
 When a dataset doesn't load, run `spice datasets` in another terminal: its `ERROR` column holds the reason, even when the runtime log doesn't show it.
@@ -366,7 +364,7 @@ When a dataset doesn't load, run `spice datasets` in another terminal: its `ERRO
 | Error                                                                                  | Fix                                                                                                                                                         |
 | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `'qrels' in dataset 'mteb/scifact' holds files of more than one format (.jsonl, .tsv)` | The folder in `from` holds more than one data format. Narrow `from` to a file or a glob, such as `hf://datasets/mteb/scifact/qrels/*.tsv`, or set `file_format` (for example `file_format: tsv`) under the dataset's `params`. |
-| `Insufficient permissions ... is gated and no hf_token is set` (v2.4) or `... is gated and no token is set` | Set a token, as in [Private and gated datasets](#private-and-gated-datasets).                                                                              |
+| `Insufficient permissions ... is gated and no hf_token is set` | Set a token, as in [Private and gated datasets](#private-and-gated-datasets).                                                                              |
 | `Insufficient permissions ... is gated: accept its access conditions`                  | Check that the token the message names is valid, and accept the dataset's access conditions on the Hub with the account that token belongs to.             |
 
 ## Clean up

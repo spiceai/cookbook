@@ -38,13 +38,13 @@ spice run
 2025-01-27T19:29:52.248966Z  INFO runtime::init::model: Model [chat_model] deployed, ready for inferencing
 ```
 
-**Step 3.** Start a chat session
+**Step 2.** Start a chat session
 
 ```shell
 spice chat
 ```
 
-**Step 4.** Interact with the model
+**Step 3.** Interact with the model
 
 ```shell
 >>> spice chat
@@ -64,7 +64,7 @@ Hope that gives you a chuckle! Let me know if there's anything else you'd like t
 
 Press Ctrl-C to exit the chat.
 
-**Step 5.** Check stored memories
+**Step 4.** Check stored memories
 
 ```shell
 spice sql
@@ -88,7 +88,7 @@ Output:
 +--------------------------------------+-------------------------------------+
 ```
 
-**Step 6.** Re-run spice chat and ask "Who am I?"
+**Step 5.** Re-run spice chat and ask "Who am I?"
 
 ```shell
 spice chat
@@ -114,12 +114,30 @@ You are Alice, and you work as a software engineer.
 >         - ${ secrets:SPICE_API_KEY }:rw
 > ```
 >
-> and restart Spice, then pass the key as an `x-api-key` header (shown below). The `:rw` suffix makes the key read-write, which `store_memory` requires. Restarting clears the memories stored earlier, since `llm_memory` is held in memory. Enabling `runtime.auth` applies to all endpoints, so the earlier `spice chat` step then also needs credentials (`spice chat --api-key <key>`). See the [api_key recipe](https://github.com/spiceai/cookbook/tree/trunk/api_key) for the full flow.
+> Add the key to the `.env` file, so that the runtime can read it:
+>
+> ```bash
+> SPICE_API_KEY=my-api-key
+> ```
+>
+> Export the same key in your shell, so that the `curl` commands below can use it:
+>
+> ```bash
+> export SPICE_API_KEY=my-api-key
+> ```
+>
+> Restart Spice, then pass the key as an `x-api-key` header (shown below). The `:rw` suffix makes the key read-write, which `store_memory` requires. Restarting clears the memories stored earlier, since `llm_memory` is held in memory. Enabling `runtime.auth` applies to all endpoints, so the earlier `spice chat` step then also needs credentials (`spice chat --api-key <key>`). See the [api_key recipe](https://github.com/spiceai/cookbook/tree/trunk/api_key) for the full flow.
 
 **Step 1.** Store a memory directly
 
 ```shell
 curl -XPOST http://127.0.0.1:8090/v1/tools/store_memory -H "x-api-key: $SPICE_API_KEY" -d '{"thoughts": ["Alice deserves a promotion"]}'
+```
+
+Output:
+
+```json
+null
 ```
 
 **Step 2.** Load stored memories
