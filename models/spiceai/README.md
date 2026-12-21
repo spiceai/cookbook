@@ -166,6 +166,10 @@ When `assistant` does not load, the application runtime logs `Failed to load LLM
 
 In `v2.4`, the application runtime does not try again after a failed load. Fix the cause, then restart it.
 
+## Before you use two machines
+
+In this recipe both runtimes accept connections only from your own computer. Before you serve a model to other machines, replace the `change-me` key with a long random value, and [turn on TLS](https://spiceai.org/docs/api/tls) so that the key and the messages are encrypted on the network.
+
 ## Clean up
 
 Press `Ctrl+C` in the first two terminals. The model stays in the Hugging Face cache, `~/.cache/huggingface/hub`.
