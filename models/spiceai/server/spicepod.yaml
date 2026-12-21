@@ -1,0 +1,14 @@
+version: v1
+kind: Spicepod
+name: model-server
+
+runtime:
+  auth:
+    api-key:
+      enabled: true
+      keys:
+        - ${ env:MODEL_SERVER_API_KEY }
+
+models:
+  - from: huggingface:huggingface.co/Qwen/Qwen2.5-0.5B-Instruct
+    name: qwen
