@@ -1,0 +1,10 @@
+version: v1
+kind: Spicepod
+name: app
+
+models:
+  - from: spice.ai:qwen
+    name: assistant
+    params:
+      spiceai_endpoint: http://localhost:8090
+      spiceai_api_key: ${ secrets:MODEL_SERVER_API_KEY }
