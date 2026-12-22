@@ -154,24 +154,24 @@ Time: 0.002277167 seconds. 5 rows.
 
 ## Step 6. Follow a branch
 
-`go_files_latest` reads the newest commit on `trunk`, so its numbers grow as the SDK changes:
+`go_files_latest` reads the newest commit on `trunk`. This query shows which commit that is, so your output will differ when the SDK has newer commits:
 
 ```sql
-SELECT count(*) AS files, count(DISTINCT version) AS versions FROM go_files_latest;
+SELECT version, updated_at, count(*) AS files FROM go_files_latest GROUP BY version, updated_at;
 ```
 
 ```console
-+-------+----------+
-| files | versions |
-| int64 |   int64  |
-+-------+----------+
-| 48    | 1        |
-+-------+----------+
++---------+---------------------+-------+
+| version |      updated_at     | files |
+| varchar |    timestamp[ms]    | int64 |
++---------+---------------------+-------+
+| 85f59ba | 2026-12-20T01:22:31 | 48    |
++---------+---------------------+-------+
 
-Time: 0.002481334 seconds. 1 rows.
+Time: 0.001622792 seconds. 1 rows.
 ```
 
-All the files come from one commit, so `versions` is `1`. Spice reads the branch again every 10 minutes. To read it now, run this in a terminal:
+Spice reads the branch again every 10 minutes. To read it now, run this in a terminal:
 
 ```bash
 spice refresh go_files_latest
@@ -182,23 +182,26 @@ spice refresh go_files_latest
  INFO Dataset refresh triggered for go_files_latest.
 ```
 
+Run the query again. After someone pushes a commit, `version` and `updated_at` change.
+
 ## Read a private repository
 
-Create a `.env` file in this directory with a token that can read the repository:
+Stop Spice with `Ctrl+C`: it reads `.env` only when it starts. Then create a `.env` file in this directory with a token that can read the repository:
 
 ```bash
 GIT_TOKEN=<your-token>
 ```
 
-Then set `git_token` on the dataset:
+Add a dataset that uses the token to `spicepod.yaml`, under `datasets:`, then replace the parts in angle brackets:
 
 ```yaml
-datasets:
   - from: git:https://github.com/<your-org>/<your-repository>.git@refs/remotes/origin/main
     name: private_files
     params:
       git_token: ${secrets:GIT_TOKEN}
 ```
+
+Start Spice again with `spice run`.
 
 SSH keys work too. See [Authentication](https://spiceai.org/docs/components/data-connectors/git#authentication) in the connector's documentation.
 
