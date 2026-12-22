@@ -89,6 +89,7 @@ Welcome to the Spice.ai OSS Cookbook—a comprehensive collection of recipes for
 - [File Data Connector](./file/README.md) - Query data from local files.
 - [FTP Data Connector](./ftp/README.md) - Query data from an FTP server.
 - [Glue Data Connector](./glue/README.md) - Query tables in an AWS Glue Data Catalog.
+- [Git Data Connector](./git/README.md) - Query the files in a Git repository with SQL.
 - [GitHub Data Connector](./github/README.md) - Query GitHub repository data.
 - [GraphQL Data Connector](./graphql/README.md) - Connect to GraphQL endpoints.
 - [HTTP Data Connector](./http/README.md) - Query data from HTTP(s) endpoints like REST APIs.
