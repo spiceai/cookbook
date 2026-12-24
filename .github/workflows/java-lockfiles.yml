@@ -60,7 +60,7 @@ jobs:
           java-version: '17'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6.4.1
+        uses: gradle/actions/setup-gradle@v6.5.0
         with:
           gradle-version: '9.9.1'
 
