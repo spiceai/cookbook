@@ -10,6 +10,9 @@ Query your local [Claude Code](https://docs.claude.com/en/docs/claude-code/overv
 | [`claude-code/snapshot-reader.yaml`](./claude-code/snapshot-reader.yaml) | S3 snapshots of `claude-code/spicepod.yaml` ([Enterprise](#optional-read-your-claude-code-sessions-from-s3)) | Same as `claude-code/spicepod.yaml` |
 | [`codex/spicepod.yaml`](./codex/spicepod.yaml)             | `~/.codex/`  | `sessions`, `threads`, `turns`, `tool_runs`, `commands`, `files_touched`, `token_usage`, `rate_limits`, `messages`, `thread_state`, `memories` |
 | [`codex/snapshot-reader.yaml`](./codex/snapshot-reader.yaml) | S3 snapshots of `codex/spicepod.yaml` ([Enterprise](#optional-read-your-codex-sessions-from-s3)) | Same as `codex/spicepod.yaml` |
+| [`otel/spicepod.yaml`](./otel/spicepod.yaml) | OpenTelemetry from Claude Code ([OTLP](./otel/README.md)) | `otel_logs`, `otel_metrics`, `otel_traces` (tables) |
+
+To also get API latency, tool durations, permission waits, hook runs and a span tree for each prompt, send the OpenTelemetry logs, metrics and traces of Claude Code to Spice. See [`otel/`](./otel/README.md).
 
 Each view has a comment in its Spicepod that tells what its rows are. The Claude Code views are in the [`claude-code-views`](./claude-code/spicepods/claude-code-views/spicepod.yaml) Spicepod, and the Codex views are in the [`codex-views`](./codex/spicepods/codex-views/spicepod.yaml) Spicepod. The two Spicepods of each agent load its views Spicepod as a dependency, so they serve the same views.
 

@@ -1,0 +1,45 @@
+version: v1
+kind: Spicepod
+name: claude_code_otel
+
+# Stores the OpenTelemetry (OTel) logs, metrics and traces that Claude Code exports.
+# Spice receives OTLP/HTTP on the HTTP port (8090) and OTLP/gRPC on the Flight port (50051).
+# Each dataset keeps its rows in Cayenne files below .spice/ in the directory where Spice
+# starts, so the data stays after a restart.
+
+datasets:
+  # One row per log record. Claude Code puts the event name (for example
+  # `claude_code.api_request`) in `body`, and the event fields in `attributes` (JSON).
+  - from: otlp:logs
+    name: otel_logs
+    access: read_write
+    time_column: timestamp
+    time_format: timestamptz
+    acceleration:
+      enabled: true
+      engine: cayenne
+      mode: file
+      refresh_mode: append
+
+  # One row per data point. Claude Code sends delta values, so add them with sum().
+  - from: otlp:metrics
+    name: otel_metrics
+    access: read_write
+    acceleration:
+      enabled: true
+      engine: cayenne
+      mode: file
+      refresh_mode: append
+      primary_key: "(time_unix_nano, series_hash)"
+
+  # One row per span. Claude Code exports traces only when the traces beta is on.
+  - from: otlp:traces
+    name: otel_traces
+    access: read_write
+    time_column: timestamp
+    time_format: timestamptz
+    acceleration:
+      enabled: true
+      engine: cayenne
+      mode: file
+      refresh_mode: append
