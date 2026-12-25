@@ -45,6 +45,7 @@ Welcome to the Spice.ai OSS Cookbook—a comprehensive collection of recipes for
 - [xAI Models](./models/xai/README.md) - Use xAI models such as Grok.
 - [DeepSeek Model](./deepseek/README.md) - Use DeepSeek model through Spice.
 - [Filesystem Hosted Model](./models/filesystem/README.md) - Use models hosted directly on filesystems.
+- [Local Embedding Model](./embeddings/filesystem/README.md) - Search text by meaning with an embedding model loaded from local files.
 - [Share One Model Between Spice Runtimes](./models/spiceai/README.md) - Serve a model from one Spice runtime and use it from another.
 - [Decisions API](./decisions/README.md) - Ask typed questions about unstructured data with `/v1/decisions`, using TypeSafe Jev and OpenAI GPT-6 Luna.
 - [Language Model Evaluations](./evals/README.md) - Use Spice to evaluate language models. Spice `v1.x` only: the evaluation subsystem was removed in `v2.0`.
