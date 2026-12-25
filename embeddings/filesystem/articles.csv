@@ -1,0 +1,9 @@
+id,title,body
+1,Reset your password,"Choose Forgot password on the sign-in page. We email you a link that stays valid for one hour."
+2,Turn on two-factor authentication,"Add a second check at sign-in with an authenticator app or a hardware security key."
+3,Update your card details,"Open Billing and choose Payment method. The new card is charged from the next invoice."
+4,Ask for a refund,"Annual plans can be refunded within 30 days of purchase. The money returns to the original card."
+5,Export your data,"Download every record as CSV or Parquet from Settings. Large exports arrive as several files."
+6,Invite a teammate,"Enter their email address under Members and pick a role. Invitations expire after seven days."
+7,Fix slow dashboards,"Shorten the time range or add a filter. Charts that scan a full year take the longest to draw."
+8,Close your account,"An owner can delete the workspace from Settings. Everything in it is erased after 14 days."
