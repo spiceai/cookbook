@@ -65,7 +65,7 @@
       </plugin>
       <!-- Fails the build when a dependency or plugin differs from lockfile.json.
            After a dependency change, regenerate the lock file with:
-           mvn io.github.chains-project:maven-lockfile:5.19.0:generate -->
+           ./mvnw io.github.chains-project:maven-lockfile:5.19.0:generate -->
       <plugin>
         <groupId>io.github.chains-project</groupId>
         <artifactId>maven-lockfile</artifactId>

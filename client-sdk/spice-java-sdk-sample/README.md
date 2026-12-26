@@ -11,9 +11,10 @@ Use the [Spice Java SDK](https://github.com/spiceai/spice-java) to query Spice f
 
 ## Prerequisites
 
-- JDK 17+
-- [Maven](https://maven.apache.org/install.html)
+- JDK 17+. The Maven commands below use the JDK in `JAVA_HOME`, or else the `java` on your `PATH`, so check that `java -version` prints 17 or later, or set `JAVA_HOME`.
 - [Spice CLI](https://docs.spiceai.org/getting-started) for local mode
+
+You do not need to install Maven. The sample includes the [Maven Wrapper](https://maven.apache.org/tools/wrapper/), `./mvnw`, which downloads Maven 3.9.11 the first time it runs and checks the download's SHA-256 checksum. Use `./mvnw` instead of an installed `mvn`: the build checks its dependencies against a lock file (see [Dependency locks](#dependency-locks)), and Maven 3.10.3 resolves a different dependency tree than the one recorded there, so `mvn` from a Maven 3.10.3 install fails with `Lock file validation failed`.
 
 ## Local Quick Start (Maven)
 
@@ -43,7 +44,7 @@ Spice.ai runtime starting...
 In another terminal, compile and run:
 
 ```bash
-mvn clean compile exec:exec
+./mvnw clean compile exec:exec
 ```
 
 Sample output:
@@ -73,7 +74,7 @@ export SPICE_API_KEY="your_api_key"
 `src/main/java/ai/spice/example/Cloud.java` reads that variable with `System.getenv("SPICE_API_KEY")`, so run it as is:
 
 ```bash
-mvn exec:exec -Dexec.mainClass="ai.spice.example.Cloud"
+./mvnw exec:exec -Dexec.mainClass="ai.spice.example.Cloud"
 ```
 
 ## Advanced: Gradle Workflow
@@ -156,7 +157,7 @@ VendorID        tpep_pickup_datetime    fare_amount
 
 The build fails if a dependency is different from its lock file.
 
-- Maven: `lockfile.json` records each dependency and build plugin with its SHA-256 checksum. After you change `pom.xml`, run `mvn io.github.chains-project:maven-lockfile:5.19.0:generate`.
+- Maven: `lockfile.json` records each dependency and build plugin with its SHA-256 checksum. After you change `pom.xml`, run `./mvnw io.github.chains-project:maven-lockfile:5.19.0:generate`.
 - Gradle: `gradle.lockfile` records the dependency versions, and `gradle/verification-metadata.xml` records their SHA-256 checksums. After you change `build.gradle`, run `gradle -g "$(mktemp -d)" --write-verification-metadata sha256 dependencies --write-locks`. The empty Gradle home (`-g`) makes Gradle download, and record, every file; with a populated cache, some parent POMs are not recorded.
 
 ## Links

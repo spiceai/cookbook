@@ -11266,7 +11266,7 @@
       "version": "1.0-SNAPSHOT",
       "type": "pom",
       "checksumAlgorithm": "SHA-256",
-      "checksum": "105e3471547c17b69fefc11718bc4ba32c7ea5ff78c2a612c0199fc3e48df361"
+      "checksum": "20cbe92ea3127d832f1eeb1a960e1dad6ad6787c4c7e4b1620d9c2128e2a7ad8"
     },
     "pkg:maven/ai.spice/spiceai@0.8.1": {
       "groupId": "ai.spice",
