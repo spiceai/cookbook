@@ -42,9 +42,15 @@ jobs:
           cache: maven
 
       # The maven-lockfile validate goal is bound to the validate phase in each pom.xml.
+      # A sample with a Maven Wrapper is validated with the Maven version its wrapper pins.
       - name: Validate lockfile.json
         working-directory: ${{ matrix.dir }}
-        run: mvn -B --no-transfer-progress validate
+        run: |
+          if [ -x ./mvnw ]; then
+            ./mvnw -B --no-transfer-progress validate
+          else
+            mvn -B --no-transfer-progress validate
+          fi
 
   gradle:
     name: Gradle gradle.lockfile (client-sdk/spice-java-sdk-sample)
