@@ -93,6 +93,7 @@ Welcome to the Spice.ai OSS Cookbook—a comprehensive collection of recipes for
 - [Glue Data Connector](./glue/README.md) - Query tables in an AWS Glue Data Catalog.
 - [Git Data Connector](./git/README.md) - Query the files in a Git repository with SQL.
 - [GitHub Data Connector](./github/README.md) - Query GitHub repository data.
+- [Google Cloud Storage (GCS) Data Connector](./gcs/README.md) - Query files in a Google Cloud Storage bucket.
 - [GraphQL Data Connector](./graphql/README.md) - Connect to GraphQL endpoints.
 - [HTTP Data Connector](./http/README.md) - Query data from HTTP(s) endpoints like REST APIs.
 - [Hugging Face Data Connector](./huggingface/README.md) - Query and accelerate datasets on the Hugging Face Hub.
