@@ -120,6 +120,7 @@ Welcome to the Spice.ai OSS Cookbook—a comprehensive collection of recipes for
 - [Iceberg Catalog Connector](./catalogs/iceberg/README.md) - Query and write to Iceberg tables.
 - [Iceberg Hadoop Catalog Connector](./catalogs/iceberg-hadoop/README.md) - Connect to Hadoop catalogs on S3-compatible storage.
 - [Glue Catalog Connector](./catalogs/glue/README.md) - Query tables in an AWS Glue Data Catalog.
+- [ADBC Catalog Connector](./catalogs/adbc/README.md) - Query every table of a database that has an ADBC driver, using DuckDB.
 
 ### Using Vector Engines
 
