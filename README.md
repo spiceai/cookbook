@@ -47,6 +47,7 @@ Welcome to the Spice.ai OSS Cookbook—a comprehensive collection of recipes for
 - [Filesystem Hosted Model](./models/filesystem/README.md) - Use models hosted directly on filesystems.
 - [Local Embedding Model](./embeddings/filesystem/README.md) - Search text by meaning with an embedding model loaded from local files.
 - [Share One Model Between Spice Runtimes](./models/spiceai/README.md) - Serve a model from one Spice runtime and use it from another.
+- [Share One Embedding Model Between Spice Runtimes](./embeddings/spiceai/README.md) - Serve an embedding model from one Spice runtime and search by meaning from another.
 - [Decisions API](./decisions/README.md) - Ask typed questions about unstructured data with `/v1/decisions`, using TypeSafe Jev and OpenAI GPT-6 Luna.
 - [Language Model Evaluations](./evals/README.md) - Use Spice to evaluate language models. Spice `v1.x` only: the evaluation subsystem was removed in `v2.0`.
 - [LLM as a Judge](./llm-judge/README.md) - Define LLM judge models to evaluate other models. Spice `v1.x` only: the evaluation subsystem was removed in `v2.0`.
