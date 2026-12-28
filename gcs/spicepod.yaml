@@ -1,0 +1,20 @@
+version: v1
+kind: Spicepod
+name: gcs
+
+datasets:
+  # Queried in place: every query reads the Parquet file from Google Cloud Storage.
+  - from: gs://cloud-samples-data/bigquery/us-states/us-states.parquet
+    name: states
+    params:
+      file_format: parquet
+      gcs_skip_signature: true
+
+  # Accelerated: Spice loads the file once and answers queries locally.
+  - from: gs://cloud-samples-data/bigquery/us-states/us-states-by-date.csv
+    name: admissions
+    params:
+      file_format: csv
+      gcs_skip_signature: true
+    acceleration:
+      enabled: true
