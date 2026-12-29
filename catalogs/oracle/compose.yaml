@@ -5,7 +5,7 @@ services:
     environment:
       ORACLE_PASSWORD: sys_Password1
     ports:
-      - "15212:1521"
+      - "127.0.0.1:15212:1521"
     volumes:
       - ./oracle-init:/container-entrypoint-initdb.d:ro
     healthcheck:
