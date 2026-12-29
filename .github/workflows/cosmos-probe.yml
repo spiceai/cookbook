@@ -1,0 +1,30 @@
+name: Cosmos DB recipe on another port
+on:
+  push:
+    branches: [spiceemma/cosmosdb-port-check]
+permissions:
+  contents: read
+jobs:
+  port:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Spice
+        run: |
+          curl -fsSL https://install.spiceai.org | /bin/bash
+          echo "$HOME/.spice/bin" >> "$GITHUB_PATH"
+      - run: spice install v2.4.5 --force || spice upgrade v2.4.5
+      - name: Follow the recipe on port 18081, with 8081 taken
+        run: |
+          cd cosmosdb
+          (python3 -m http.server 8081 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          sed -i 's/127.0.0.1:8081:8081/127.0.0.1:18081:8081/' compose.yaml
+          cp .env.example .env; sed -i 's/localhost:8081/localhost:18081/' .env
+          git diff --stat; timeout 90 docker compose up --wait -d
+          docker compose run --rm load products=products.json orders=orders.json
+          (spice run > spice.log 2>&1 &); for _ in $(seq 40); do curl -fs localhost:8090/v1/ready >/dev/null && break; sleep 1; done
+          curl -s -m 15 localhost:8090/v1/sql -d "SELECT count(*) AS products FROM products"; echo
+          curl -s -m 15 localhost:8090/v1/sql -d "SELECT p.category, SUM(o.item['quantity'] * p.price) AS revenue FROM (SELECT id, UNNEST(items) AS item FROM orders) o JOIN products p ON p.id = o.item['product_id'] GROUP BY p.category ORDER BY revenue DESC" | tee out.json; echo
+          grep -q '"revenue":1381.25' out.json
