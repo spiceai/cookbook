@@ -1,0 +1,18 @@
+version: v1
+kind: Spicepod
+name: oracle-catalog-recipe
+
+catalogs:
+  - from: oracle
+    name: ora
+    include:
+      - 'SALES.*'
+      - 'HR.*'
+    exclude:
+      - '*.EMPLOYEE_SALARIES'
+    params:
+      oracle_host: localhost
+      oracle_port: '15212'
+      oracle_service_name: FREEPDB1
+      oracle_username: ${secrets:ORACLE_USER}
+      oracle_password: ${secrets:ORACLE_PASS}
