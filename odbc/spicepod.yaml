@@ -1,8 +1,0 @@
-version: v1
-kind: Spicepod
-name: mysql_odbc
-datasets:
-  - from: odbc:users
-    name: users
-    params:
-      odbc_connection_string: "DRIVER={MariaDB};SERVER=127.0.0.1;PORT=3306;DATABASE=spice_demo;UID=spice;PWD=spice_pw;SSLMODE=REQUIRED;"

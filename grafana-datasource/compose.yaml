@@ -1,5 +1,0 @@
-services:
-  grafana:
-    image: grafana/grafana-enterprise
-    container_name: grafana
-    network_mode: host

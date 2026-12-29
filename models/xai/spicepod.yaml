@@ -1,9 +1,0 @@
-version: v1
-kind: Spicepod
-name: xai
-
-models:
-  - from: xai:grok-4.3
-    name: xai
-    params:
-      xai_api_key: ${secrets:SPICE_XAI_API_KEY}
