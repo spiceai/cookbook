@@ -118,7 +118,17 @@ def accounts(e):
             k = len(e.reqs()); r = e.sql(f"SELECT count(*) FROM {n}"); t = sorted({x[5] for x in e.reqs()[k:] if x[1] == "GET"}); key = (n, r[0], str(t)); seen[key] = seen.get(key, 0) + 1
         e.spiced.kill(); e.spiced.wait()
     for k, v in sorted(seen.items()): e.say(f"dataset {k[0]} (its own token is tok{k[0].upper()}): status {k[1]}, tokens sent {k[2]}, in {v} of 12 starts")
-ALL = [accounts, formats, control, basic, renew, bearer, throttle, refresh, content_error, append, silent, down, big, creds, badsecret]
+def workarounds(e):
+    J = CC[:-1] + ", file_format: json}"; C = CC[:-1] + ", file_format: csv}"
+    e.start(ds("sharepoint://me/js/", "js", J) + ds("sharepoint://me/pq/", "pq", CC[:-1] + ", file_format: parquet}") + ds("sharepoint://me/tab/", "csv", C, "access: read_write") + ds("sharepoint:me/path:/tab", "raw", CC, "acceleration: {enabled: true}") + ds("sharepoint:me/path:/docs", "one", "{sharepoint_bearer_token: tokA}") + ds("sharepoint:me/path:/docs", "two", "{sharepoint_bearer_token: tokB}")
+            + "views:\n  - name: v\n    sql: SELECT * FROM js\n    acceleration: {enabled: true}\n", wait=10)
+    e.q("SELECT * FROM js"); e.q("SELECT count(*) FROM pq"); e.q("SELECT * FROM pq LIMIT 1"); e.q("SELECT * FROM v"); e.q("SELECT name, content FROM raw ORDER BY name")
+    for n in ("one", "two"): _, r = e.q(f"SELECT count(*) FROM {n}"); e.say("   tokens sent", sorted({x[5] for x in r if x[1] == "GET"}))
+    e.q("SELECT * FROM js WHERE id = 2"); e.q("INSERT INTO csv VALUES (9, 'z')")
+    e.q("COPY (SELECT 1 AS id) TO 'sharepoint://me/out/x.csv'"); e.q("SELECT sum(id) FROM js", "again"); e.logs("WARN runtime", "ERROR", n=6)
+def silentfile(e):
+    e.start(ds("sharepoint://me/js/", "js", CC[:-1] + ", file_format: json}") + ds("sharepoint:me/path:/docs", "acc", CC, "acceleration: {enabled: true, refresh_check_interval: 3s}")); e.ctl(mode="silent"); e.q("SELECT * FROM js", "server never answers", t=15); time.sleep(6); e.q("SELECT count(*) FROM acc", "accelerated beside it"); e.ctl(mode="ok", put={"docs/new.md": ["n", "2026-02-01T00:00:00Z"]}); e.until("SELECT count(*) n FROM acc", lambda r: '"n":7' in r[1], 40)
+ALL = [workarounds, silentfile, accounts, formats, control, basic, renew, bearer, throttle, refresh, content_error, append, silent, down, big, creds, badsecret]
 def one(i, f):
     e = Env(f.__name__, 19000 + 10 * i)
     try: f(e)
