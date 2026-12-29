@@ -1,0 +1,29 @@
+name: Cosmos DB recipe check
+on:
+  push:
+    branches: [spiceemma/cosmosdb-recipe-check]
+permissions:
+  contents: read
+jobs:
+  recipe:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { version: v2.4.5, runner: ubuntu-latest }
+          - { version: v2.5.0-rc.1, runner: ubuntu-latest }
+          - { version: v2.4.5, runner: ubuntu-24.04-arm }
+    name: ${{ matrix.version }} on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Spice
+        run: |
+          curl -fsSL https://install.spiceai.org | /bin/bash
+          echo "$HOME/.spice/bin" >> "$GITHUB_PATH"
+      - name: Select the release
+        run: spice install ${{ matrix.version }} --force || spice upgrade ${{ matrix.version }}
+      - name: Follow the recipe
+        run: bash check/run.sh
