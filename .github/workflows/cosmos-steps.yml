@@ -1,0 +1,23 @@
+name: Cosmos DB emulator steps
+on:
+  push:
+    branches: [spiceemma/cosmosdb-steps]
+permissions:
+  contents: read
+jobs:
+  steps:
+    strategy:
+      fail-fast: false
+      matrix: { script: [cosmosdb-emulator, cosmosdb-emulator-red] }
+    name: ${{ matrix.script }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Install Spice
+        run: |
+          curl -fsSL https://install.spiceai.org | /bin/bash
+          ~/.spice/bin/spice install v2.5.0-rc.1 --force || ~/.spice/bin/spice upgrade v2.5.0-rc.1
+          python3 -c 'import yaml'
+      - run: python3 check/steps.py check/${{ matrix.script }}.yaml ~/.spice/bin/spiced
