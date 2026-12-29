@@ -1,0 +1,4 @@
+[
+  { "id": "O-6", "customer": "Ben", "ordered_at": "2026-11-20T10:00:00Z", "items": [{ "product_id": "P-7", "quantity": 2 }] },
+  { "id": "O-7", "customer": "Ana", "ordered_at": "2026-11-21T14:45:00Z", "items": [{ "product_id": "P-8", "quantity": 1 }, { "product_id": "P-5", "quantity": 1 }] }
+]

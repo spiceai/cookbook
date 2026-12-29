@@ -1,0 +1,25 @@
+name: cosmosdb-recipe
+
+services:
+  cosmosdb:
+    image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-EN20261123
+    command: ["--enable-explorer", "false"]
+    ports:
+      - "127.0.0.1:8081:8081"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8081/"]
+      interval: 2s
+      timeout: 10s
+      retries: 60
+
+  # Writes the documents in ./data to the emulator. Started by `docker compose run`.
+  load:
+    build: ./loader
+    profiles: ["tools"]
+    # The emulator tells its clients to connect to localhost, so share its network.
+    network_mode: "service:cosmosdb"
+    volumes:
+      - ./data:/data:ro
+    depends_on:
+      cosmosdb:
+        condition: service_healthy

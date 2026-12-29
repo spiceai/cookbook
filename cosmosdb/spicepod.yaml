@@ -1,0 +1,19 @@
+version: v1
+kind: Spicepod
+name: cosmosdb-recipe
+
+datasets:
+  # Read from Azure Cosmos DB on every query.
+  - from: cosmosdb:store.products
+    name: products
+    params:
+      cosmosdb_connection_string: ${secrets:COSMOSDB_CONNECTION_STRING}
+
+  # Copied into Spice, and refreshed every 10 seconds.
+  - from: cosmosdb:store.orders
+    name: orders
+    params:
+      cosmosdb_connection_string: ${secrets:COSMOSDB_CONNECTION_STRING}
+    acceleration:
+      enabled: true
+      refresh_check_interval: 10s
