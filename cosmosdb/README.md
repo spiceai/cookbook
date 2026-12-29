@@ -14,7 +14,7 @@ This recipe runs Microsoft's Cosmos DB emulator in Docker, so you don't need an 
 
 - [Docker](https://docs.docker.com/get-docker/) is installed.
 - Spice v2.4 or later is installed (see the [Getting Started](https://spiceai.org/docs/getting-started) documentation).
-- Port 8081 is free. The emulator tells its clients to connect to that port, so it can't be mapped to another one.
+- Port 8081 is free. To use another port, such as 18081, change `127.0.0.1:8081:8081` in `compose.yaml` to `127.0.0.1:18081:8081`, and `localhost:8081` in your `.env` file (Step 2) to `localhost:18081`.
 
 ## Step 1. Start the emulator and load the documents
 
@@ -220,7 +220,7 @@ Azure charges for each read, in Request Units. Spice reads the whole container o
 ## Troubleshooting
 
 - **`Transient error from Azure Cosmos DB, retrying`** in the Spice output, with the endpoint `http://localhost:8081`: the emulator isn't running. Start it and load the documents again, as in Step 1, then restart Spice.
-- **`docker compose up` reports that port 8081 is already in use**: stop the other program that uses it. See [Prerequisites](#prerequisites).
+- **`docker compose up` reports that port 8081 is already in use**: stop the other program that uses it, or use another port. See [Prerequisites](#prerequisites).
 - **The dataset doesn't load because the container is empty**: Spice needs at least one document to work out the columns. Load the documents as in Step 1, and restart Spice.
 
 ## Learn more
