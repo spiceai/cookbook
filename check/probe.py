@@ -5,7 +5,7 @@ CC = "{sharepoint_client_id: 11111111-2222-4333-8444-555555555555, sharepoint_te
 class Env:
     def __init__(s, name, port):
         s.name, s.p, s.d, s.lines = name, port, f"{OUT}/{name}", []; os.makedirs(s.d, exist_ok=True); s.spiced = None
-        s.mock = subprocess.Popen([sys.executable, f"{HERE}/graph.py", str(port), f"{CA}/s.pem", f"{CA}/s.key", f"{s.d}/req.log"], stdout=open(f"{s.d}/mock.out", "w"), stderr=subprocess.STDOUT)
+        s.mock = subprocess.Popen([sys.executable, f"{HERE}/graph.py", str(port), f"{CA}/s.pem", f"{CA}/s.key", f"{s.d}/req.log"] + ([f"{HERE}/a.parquet"] if os.path.exists(f"{HERE}/a.parquet") else []), stdout=open(f"{s.d}/mock.out", "w"), stderr=subprocess.STDOUT)
         for _ in range(100):
             try: s.ctl(); break
             except OSError: time.sleep(.1)
@@ -102,7 +102,14 @@ def creds(e):
     e.logs("WARN", "ERROR", n=5)
 def badsecret(e):
     e.ctl(mode="badsecret"); e.start(ds("sharepoint:drive:Documents/path:/docs", "byname") + ds("sharepoint:me/path:/docs", "d"), wait=20); e.q("SELECT count(*) FROM d"); e.status(); e.logs("WARN", "ERROR", n=5); e.say("[token requests]", [x[0] for x in e.reqs() if x[1] == "TOKEN"])
-ALL = [basic, renew, bearer, throttle, refresh, content_error, append, silent, down, big, creds, badsecret]
+def formats(e, tag="{},1"):
+    e.ctl(etag=tag); e.say("[eTags look like]", tag)
+    P = lambda f: CC[:-1] + f", file_format: {f}}}"
+    e.start(ds("sharepoint://me/tab/", "csv", P("csv")) + ds("sharepoint://me/tab/a.csv", "csv1", P("csv")) + ds("sharepoint://me/js/", "js", P("json")) + ds("sharepoint://me/nd/", "nd", P("jsonl")) + ds("sharepoint://me/pq/", "pq", P("parquet")) + ds("sharepoint://me/tab/", "acc", P("csv"), "acceleration: {enabled: true}"), wait=8)
+    for n in ("csv", "csv1", "js", "nd", "pq", "acc"): e.q(f"SELECT * FROM {n} ORDER BY id")
+    e.q("INSERT INTO csv VALUES (9, 'z')"); e.logs("WARN runtime", "ERROR", n=5)
+def control(e): formats(e, "{}-1")
+ALL = [formats, control, basic, renew, bearer, throttle, refresh, content_error, append, silent, down, big, creds, badsecret]
 def one(i, f):
     e = Env(f.__name__, 19000 + 10 * i)
     try: f(e)

@@ -2,12 +2,13 @@
 usage: graph.py PORT CERT KEY LOG   (state is changed with POST http://127.0.0.1:PORT/_ctl)"""
 import sys, ssl, json, threading, time, re, urllib.parse, http.server
 PORT, CERT, KEY, LOG = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
-S = dict(mode="ok", expires=3600, page=200, delay=0.0, reject_tokens=[])
+S = dict(etag="{},1", mode="ok", expires=3600, page=200, delay=0.0, reject_tokens=[])
 L = threading.Lock(); T0 = time.time(); N = dict(tok=0, inflight=0, peak=0)
 FILES = {}   # path -> (bytes, mtime)
 def put(p, b, m="2026-01-02T03:04:05Z"): FILES[p] = (b, m)
 for i in range(5): put(f"docs/f{i}.md", f"body {i}".encode())
-put("docs/sub/deep.md", b"deep"); put("tab/a.csv", b"id,v\n1,a\n2,b\n"); put("tab/b.csv", b"id,v\n3,c\n")
+put("docs/sub/deep.md", b"deep"); put("tab/a.csv", b"id,v\n1,a\n2,b\n"); put("tab/b.csv", b"id,v\n3,c\n"); put("js/a.json", b'[{"id":1,"v":"a"},{"id":2,"v":"b"}]'); put("nd/a.jsonl", b'{"id":1,"v":"a"}\n{"id":2,"v":"b"}\n')
+if len(sys.argv) > 5: put("pq/a.parquet", open(sys.argv[5], "rb").read())
 ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); ctx.load_cert_chain(CERT, KEY)
 def log(*a):
     with L, open(LOG, "a") as f: f.write(json.dumps([round(time.time()-T0, 2), *a]) + "\n")
@@ -17,7 +18,7 @@ def item(p):
              name=p.rsplit("/", 1)[-1], webUrl="https://contoso.sharepoint.com/" + p)
     if p in FILES:
         b, m = FILES[p]; e = str(hash((b, m)) & 0xffff)
-        d.update(size=len(b), eTag=f'"{e},1"', cTag=f'"c:{e},1"', lastModifiedDateTime=m, file={"mimeType": "text/plain"})
+        d.update(size=len(b), eTag='"' + S["etag"].format("{" + e + "}") + '"', cTag=f'"c:{e},1"', lastModifiedDateTime=m, file={"mimeType": "text/plain"})
     else:
         kids = children(p); d.update(size=0, eTag='"d,1"', lastModifiedDateTime="2026-01-01T00:00:00Z", folder={"childCount": len(kids)})
     return d
