@@ -5,6 +5,9 @@ CREATE TABLE orders (
   amount   DOUBLE PRECISION NOT NULL
 );
 
+-- Without this, an update can replace a long text value in Spice with a placeholder.
+ALTER TABLE orders REPLICA IDENTITY FULL;
+
 INSERT INTO orders (id, customer, status, amount) VALUES
   (1, 'Ada',   'shipped', 120.5),
   (2, 'Grace', 'shipped', 80),

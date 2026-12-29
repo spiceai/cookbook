@@ -173,6 +173,8 @@ datasets:
 - `DEBEZIUM_SINK_HTTP_URL` is where Debezium Server sends every change. It holds one dataset name, so run one Debezium Server for each table.
 - `DEBEZIUM_SOURCE_OFFSET_STORAGE_FILE_FILENAME` is where Debezium Server records the last change it sent. Keep this file on a volume. Without it, Debezium Server sends the whole table again when its container is replaced.
 
+[`init/orders.sql`](./init/orders.sql) creates the table, and runs `ALTER TABLE orders REPLICA IDENTITY FULL`. Run this for each PostgreSQL table that you use with Debezium. Without it, PostgreSQL leaves out long values that an update did not change. Debezium then sends the text `__debezium_unavailable_value` in their place, and Spice stores that text instead of the real value.
+
 Spice accepts changes over a network only with an API key that can write. Debezium Server cannot send a fixed API key, so the proxy in [`proxy/default.conf.template`](./proxy/default.conf.template) adds it.
 
 ## Use another database
