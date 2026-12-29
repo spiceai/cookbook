@@ -1,7 +1,7 @@
 """Measure the SharePoint connector against graph.py. usage: probe.py SPICED CADIR OUTDIR [scenario...]"""
 import sys, os, json, time, subprocess, urllib.request, threading, concurrent.futures as cf
 SPICED, CA, OUT = map(os.path.abspath, sys.argv[1:4]); ONLY = sys.argv[4:]; HERE = os.path.dirname(os.path.abspath(__file__))
-CC = "{sharepoint_client_id: cid, sharepoint_tenant_id: tid, sharepoint_client_secret: s3cret}"; BT = "{sharepoint_bearer_token: tok}"
+CC = "{sharepoint_client_id: 11111111-2222-4333-8444-555555555555, sharepoint_tenant_id: 99999999-2222-4333-8444-555555555555, sharepoint_client_secret: s3cret}"; BT = "{sharepoint_bearer_token: tok}"
 class Env:
     def __init__(s, name, port):
         s.name, s.p, s.d, s.lines = name, port, f"{OUT}/{name}", []; os.makedirs(s.d, exist_ok=True); s.spiced = None
