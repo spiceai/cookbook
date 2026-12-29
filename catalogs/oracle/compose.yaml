@@ -1,3 +1,6 @@
+# A name of its own, because the oracle recipe's folder has the same name as this one.
+name: oracle-catalog
+
 services:
   oracle:
     image: gvenzl/oracle-free:23.26.4

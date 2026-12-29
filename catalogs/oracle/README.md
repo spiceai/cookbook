@@ -91,8 +91,8 @@ On macOS, set `DYLD_LIBRARY_PATH` instead, as the client setup shows.
 Observe that Spice finds the tables. `spice_reader` can read six, and the catalog registers four of them:
 
 ```text
-2026-12-29T01:32:53.912895Z  INFO runtime::init::catalog: Registering catalog 'ora' for oracle
-2026-12-29T01:32:54.712010Z  INFO runtime::init::catalog: Registered catalog 'ora' with 2 schemas and 4 tables
+2026-12-29T01:39:18.751482Z  INFO runtime::init::catalog: Registering catalog 'ora' for oracle
+2026-12-29T01:39:19.528827Z  INFO runtime::init::catalog: Registered catalog 'ora' with 2 schemas and 4 tables
 ```
 
 ## Step 5. Query the catalog
@@ -114,14 +114,14 @@ SHOW TABLES;
 | table_catalog | table_schema |    table_name   | table_type |
 |    varchar    |    varchar   |     varchar     |   varchar  |
 +---------------+--------------+-----------------+------------+
-| spice         | runtime      | task_history    | BASE TABLE |
 | ora           | HR           | EMPLOYEES       | BASE TABLE |
 | ora           | SALES        | CUSTOMERS       | BASE TABLE |
-| ora           | SALES        | MONTHLY_REVENUE | BASE TABLE |
 | ora           | SALES        | ORDERS          | BASE TABLE |
+| ora           | SALES        | MONTHLY_REVENUE | BASE TABLE |
+| spice         | runtime      | task_history    | BASE TABLE |
 +---------------+--------------+-----------------+------------+
 
-Time: 0.002183929 seconds. 5 rows.
+Time: 0.001750912 seconds. 5 rows.
 ```
 
 `STAGING.ORDERS_IMPORT` is missing because `include` does not match it, and `HR.EMPLOYEE_SALARIES` because `exclude` does. The order of the rows can vary.
@@ -143,7 +143,7 @@ SELECT "CUSTOMER_ID", "NAME", "EMPLOYEE_ID" FROM ora."SALES"."CUSTOMERS" ORDER B
 | 13          | Tailspin  | 3           |
 +-------------+-----------+-------------+
 
-Time: 0.028492155 seconds. 4 rows.
+Time: 0.037219243 seconds. 4 rows.
 ```
 
 Join tables from both schemas to find the revenue of each salesperson:
@@ -167,7 +167,7 @@ ORDER BY revenue DESC;
 | Chloe Tan  | APAC    | 1      | 99.99         |
 +------------+---------+--------+---------------+
 
-Time: 0.046704408 seconds. 3 rows.
+Time: 0.04792718 seconds. 3 rows.
 ```
 
 Views work like tables. `MONTHLY_REVENUE` adds up the orders of each month in Oracle:
@@ -186,7 +186,7 @@ SELECT "MONTH", "REVENUE" FROM ora."SALES"."MONTHLY_REVENUE" ORDER BY "MONTH";
 | 2026-03-01T00:00:00 | 1530.09       |
 +---------------------+---------------+
 
-Time: 0.019062676 seconds. 3 rows.
+Time: 0.010749932 seconds. 3 rows.
 ```
 
 The Oracle `DATE` type also stores a time of day, so Spice returns `MONTH` as a timestamp.
