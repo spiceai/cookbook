@@ -6,8 +6,9 @@ server {
   resolver 127.0.0.11 valid=5s;
   set $spice http://spice:8090;
 
-  # The largest request, and the longest wait for an answer, that this proxy allows.
-  client_max_body_size 128m;
+  # Spice v2.5 and earlier refuse a change larger than 2 MB.
+  client_max_body_size 2m;
+  # Wait a little longer than Spice does, which answers within 60 seconds.
   proxy_read_timeout 70s;
 
   location = /v1/ready {

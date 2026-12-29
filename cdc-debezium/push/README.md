@@ -177,6 +177,8 @@ datasets:
 
 Spice accepts changes over a network only with an API key that can write. Debezium Server cannot send a fixed API key, so the proxy in [`proxy/default.conf.template`](./proxy/default.conf.template) adds it.
 
+One change can be at most 2 MB in Spice v2.5 and earlier. An update counts twice, because Debezium sends the row before and after it. Debezium Server keeps trying a change that is too large, and sends none of the changes after it. Its log then shows `413 Request Entity Too Large`. Do not capture a table with rows this large: use [Postgres CDC](../../postgres/cdc/README.md) instead, or move the large column to a table that Debezium does not capture.
+
 ## Use another database
 
 1. In `compose.yaml`, set `DEBEZIUM_SOURCE_CONNECTOR_CLASS` and the other `DEBEZIUM_SOURCE_` settings for your database. The [Debezium documentation](https://debezium.io/documentation/reference/stable/connectors/index.html) lists them.
