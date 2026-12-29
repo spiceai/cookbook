@@ -1,0 +1,10 @@
+[
+  { "id": "P-1", "name": "Trail Tent", "category": "camping", "price": 249.5, "in_stock": true, "size": { "weight_kg": 2.4, "length_cm": 55 } },
+  { "id": "P-2", "name": "Down Sleeping Bag", "category": "camping", "price": 180, "in_stock": true, "size": { "weight_kg": 1.1, "length_cm": 40 } },
+  { "id": "P-3", "name": "Camp Stove", "category": "camping", "price": 64.95, "in_stock": false, "size": { "weight_kg": 0.6, "length_cm": 18 } },
+  { "id": "P-4", "name": "Road Helmet", "category": "cycling", "price": 89, "in_stock": true, "size": { "weight_kg": 0.3, "length_cm": 30 } },
+  { "id": "P-5", "name": "Floor Pump", "category": "cycling", "price": 42.25, "in_stock": true, "size": { "weight_kg": 1.5, "length_cm": 70 } },
+  { "id": "P-6", "name": "Carbon Wheelset", "category": "cycling", "price": 1250, "in_stock": false, "size": { "weight_kg": 1.6, "length_cm": 66 } },
+  { "id": "P-7", "name": "Climbing Rope", "category": "climbing", "price": 199.99, "in_stock": true, "size": { "weight_kg": 3.8, "length_cm": 45 } },
+  { "id": "P-8", "name": "Chalk Bag", "category": "climbing", "price": 24.5, "in_stock": true }
+]

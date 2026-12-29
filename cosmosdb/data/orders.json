@@ -1,0 +1,7 @@
+[
+  { "id": "O-1", "customer": "Ana", "ordered_at": "2026-11-02T09:15:00Z", "items": [{ "product_id": "P-1", "quantity": 1 }, { "product_id": "P-2", "quantity": 2 }] },
+  { "id": "O-2", "customer": "Ben", "ordered_at": "2026-11-03T17:40:00Z", "items": [{ "product_id": "P-5", "quantity": 1 }] },
+  { "id": "O-3", "customer": "Ana", "ordered_at": "2026-11-09T12:05:00Z", "items": [{ "product_id": "P-3", "quantity": 1 }] },
+  { "id": "O-4", "customer": "Chloe", "ordered_at": "2026-11-11T08:30:00Z", "items": [{ "product_id": "P-7", "quantity": 1 }, { "product_id": "P-8", "quantity": 3 }] },
+  { "id": "O-5", "customer": "Dev", "ordered_at": "2026-11-15T19:20:00Z", "items": [{ "product_id": "P-6", "quantity": 1 }, { "product_id": "P-4", "quantity": 1 }] }
+]
