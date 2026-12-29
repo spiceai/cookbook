@@ -1,0 +1,32 @@
+version: v1
+kind: Spicepod
+name: cdc-debezium-push
+
+runtime:
+  auth:
+    api-key:
+      enabled: true
+      keys:
+        - ${secrets:SPICE_READER_KEY}
+        # The ending `:rw` lets this key write. Clients send the key without it.
+        - ${secrets:SPICE_WRITER_KEY}:rw
+
+datasets:
+  - from: cdc:orders
+    name: orders
+    # Spice cannot read the table's definition from Debezium, so list its columns here.
+    columns:
+      - name: id
+        type: int64
+      - name: customer
+        type: utf8
+      - name: status
+        type: utf8
+      - name: amount
+        type: float64
+    acceleration:
+      enabled: true
+      engine: cayenne
+      mode: file
+      refresh_mode: changes
+      primary_key: id

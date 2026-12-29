@@ -1,0 +1,25 @@
+# Debezium Server cannot send an API key, so this proxy adds one to each request.
+server {
+  listen 8080;
+
+  # Look up the address of `spice` for each request, because it can change when Spice restarts.
+  resolver 127.0.0.11 valid=5s;
+  set $spice http://spice:8090;
+
+  # The largest request, and the longest wait for an answer, that this proxy allows.
+  client_max_body_size 128m;
+  proxy_read_timeout 70s;
+
+  location = /v1/ready {
+    proxy_pass $spice;
+  }
+
+  location = /v1/datasets/orders/cdc {
+    proxy_set_header X-API-Key "${SPICE_WRITER_KEY}";
+    proxy_pass $spice;
+  }
+
+  location / {
+    return 404;
+  }
+}
