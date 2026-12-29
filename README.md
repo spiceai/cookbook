@@ -85,6 +85,7 @@ Welcome to the Spice.ai OSS Cookbook—a comprehensive collection of recipes for
 - [Delta Lake Connector](./delta-lake/README.md) - Query data from Delta Lake tables.
 - [Debezium CDC Data Connector](./cdc-debezium/README.md) - Stream changes from Postgres to Spice.
   - [Debezium CDC SASL/SCRAM from MySQL](./cdc-debezium/sasl-scram/README.md) - Stream changes from MySQL using SASL/SCRAM.
+  - [Debezium CDC without Kafka](./cdc-debezium/push/README.md) - Send changes from Debezium Server straight to Spice over HTTP.
 - [DynamoDB Data Connector](./dynamodb/README.md) - Query data from an AWS-hosted DynamoDB table.
   - [DynamoDB Streams](./dynamodb/streams/README.md) - Stream real-time changes from DynamoDB tables.
 - [Dremio Data Connector](./dremio/README.md) - Connect to a self-hosted Dremio instance running in Docker.

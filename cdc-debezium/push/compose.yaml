@@ -1,0 +1,85 @@
+name: cdc-debezium-push
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env first}
+      POSTGRES_DB: shop
+    # Debezium reads changes from PostgreSQL's write-ahead log, which needs this level.
+    command: ["postgres", "-c", "wal_level=logical"]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d shop -h localhost"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  spice:
+    image: spiceai/spiceai:latest
+    command: ["--http", "0.0.0.0:8090", "--flight", "0.0.0.0:50051"]
+    environment:
+      SPICE_READER_KEY: ${SPICE_READER_KEY:?copy .env.example to .env first}
+      SPICE_WRITER_KEY: ${SPICE_WRITER_KEY:?copy .env.example to .env first}
+    ports:
+      - "127.0.0.1:8090:8090"
+      - "127.0.0.1:50051:50051"
+    volumes:
+      - spice-data:/app
+      - ./spicepod.yaml:/app/spicepod.yaml:ro
+
+  # Adds the API key to the requests from Debezium. It is healthy once Spice is ready.
+  proxy:
+    image: nginx:1.30
+    environment:
+      SPICE_WRITER_KEY: ${SPICE_WRITER_KEY:?copy .env.example to .env first}
+    volumes:
+      - ./proxy:/etc/nginx/templates:ro
+    depends_on:
+      - spice
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/v1/ready"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  debezium:
+    image: quay.io/debezium/server:3.7.1.Final
+    # Debezium Server exits when Spice does not answer. This starts it again.
+    restart: unless-stopped
+    environment:
+      # Where to send the changes
+      DEBEZIUM_SINK_TYPE: http
+      DEBEZIUM_SINK_HTTP_URL: http://proxy:8080/v1/datasets/orders/cdc
+      DEBEZIUM_FORMAT_VALUE: json
+      DEBEZIUM_FORMAT_VALUE_SCHEMAS_ENABLE: "false"
+      # Where to read the changes
+      DEBEZIUM_SOURCE_CONNECTOR_CLASS: io.debezium.connector.postgresql.PostgresConnector
+      DEBEZIUM_SOURCE_DATABASE_HOSTNAME: postgres
+      DEBEZIUM_SOURCE_DATABASE_PORT: "5432"
+      DEBEZIUM_SOURCE_DATABASE_USER: postgres
+      DEBEZIUM_SOURCE_DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env first}
+      DEBEZIUM_SOURCE_DATABASE_DBNAME: shop
+      DEBEZIUM_SOURCE_TABLE_INCLUDE_LIST: public.orders
+      DEBEZIUM_SOURCE_TOPIC_PREFIX: shop
+      DEBEZIUM_SOURCE_PLUGIN_NAME: pgoutput
+      # Send TRUNCATE too, which Debezium leaves out by default
+      DEBEZIUM_SOURCE_SKIPPED_OPERATIONS: none
+      # Where to remember which changes were sent
+      DEBEZIUM_SOURCE_OFFSET_STORAGE_FILE_FILENAME: /debezium/data/offsets.dat
+      DEBEZIUM_SOURCE_OFFSET_FLUSH_INTERVAL_MS: "0"
+    volumes:
+      - debezium-data:/debezium/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      proxy:
+        condition: service_healthy
+
+# All three stores belong together: delete all of them, or none.
+volumes:
+  postgres-data:
+  spice-data:
+  debezium-data:
