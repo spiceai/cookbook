@@ -22,7 +22,7 @@ def pg(sql):
     if r.returncode: raise Exception(r.stderr)
     return r.stdout
 def http(path, body, method="POST"):
-    try: return 200, urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8090" + path, data=body.encode(), method=method), timeout=30).read().decode()
+    try: return 200, urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8090" + path, data=body.encode(), method=method, headers={"content-type": "application/json" if body == "{}" else "text/plain"}), timeout=30).read().decode()
     except urllib.error.HTTPError as e: return e.code, e.read().decode()
 def norm(v):
     if isinstance(v, bool) or v is None: return v
