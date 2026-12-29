@@ -1,0 +1,19 @@
+# A name of its own, because the oracle recipe's folder has the same name as this one.
+name: oracle-catalog
+
+services:
+  oracle:
+    image: gvenzl/oracle-free:23.26.4
+    container_name: oracle-catalog
+    environment:
+      ORACLE_PASSWORD: sys_Password1
+    ports:
+      - "127.0.0.1:15212:1521"
+    volumes:
+      - ./oracle-init:/container-entrypoint-initdb.d:ro
+    healthcheck:
+      # Healthy once the last table that create-schemas.sql fills can be read.
+      test: ["CMD-SHELL", "echo 'SELECT COUNT(*) FROM staging.orders_import;' | sqlplus -S -L spice_reader/reader_Password1@localhost:1521/FREEPDB1 | grep -qw 2"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
