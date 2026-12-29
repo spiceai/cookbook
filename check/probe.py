@@ -109,7 +109,16 @@ def formats(e, tag="{},1"):
     for n in ("csv", "csv1", "js", "nd", "pq", "acc"): e.q(f"SELECT * FROM {n} ORDER BY id")
     e.q("INSERT INTO csv VALUES (9, 'z')"); e.logs("WARN runtime", "ERROR", n=5)
 def control(e): formats(e, "{}-1")
-ALL = [formats, control, basic, renew, bearer, throttle, refresh, content_error, append, silent, down, big, creds, badsecret]
+def accounts(e):
+    P = lambda t: f"{{sharepoint_bearer_token: {t}, file_format: json}}"
+    seen = {}
+    for i in range(12):
+        e.start(ds("sharepoint://me/js/", "a", P("tokA")) + ds("sharepoint://me/js/", "b", P("tokB")), wait=2)
+        for n in "ab":
+            k = len(e.reqs()); r = e.sql(f"SELECT count(*) FROM {n}"); t = sorted({x[5] for x in e.reqs()[k:] if x[1] == "GET"}); key = (n, r[0], str(t)); seen[key] = seen.get(key, 0) + 1
+        e.spiced.kill(); e.spiced.wait()
+    for k, v in sorted(seen.items()): e.say(f"dataset {k[0]} (its own token is tok{k[0].upper()}): status {k[1]}, tokens sent {k[2]}, in {v} of 12 starts")
+ALL = [accounts, formats, control, basic, renew, bearer, throttle, refresh, content_error, append, silent, down, big, creds, badsecret]
 def one(i, f):
     e = Env(f.__name__, 19000 + 10 * i)
     try: f(e)
