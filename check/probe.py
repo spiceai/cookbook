@@ -133,7 +133,12 @@ def repair(e):
     e.ctl(mode="429content"); e.start(ds("sharepoint:me/path:/docs", "d", CC, acc)); Q = "SELECT name, content FROM d WHERE name = 'f1.md'"
     e.q(Q, "stored while downloads were refused"); e.ctl(mode="ok"); time.sleep(8); e.q(Q, "after 8 s of append refreshes with downloads working"); a = len(e.reqs()); time.sleep(4); e.say("   content requests in 4 s", sum(x[2].endswith("/content") for x in e.reqs()[a:]))
     r = urllib.request.Request(f"http://127.0.0.1:{e.p+1}/v1/datasets/d/acceleration/refresh", b'{"refresh_mode":"full"}', {"Content-Type": "application/json"}); x = urllib.request.urlopen(r, timeout=5); e.say("[full refresh requested]", x.status, x.read().decode()[:100]); e.until(Q, lambda r: "body 1" in r[1], 15)
-ALL = [repair, workarounds, silentfile, accounts, formats, control, basic, renew, bearer, throttle, refresh, content_error, append, silent, down, big, creds, badsecret]
+def unkeyed(e):
+    A = "time_column: last_modified_at\ntime_format: timestamp\nacceleration:\n  enabled: true\n  refresh_mode: append\n  refresh_check_interval: 3s"
+    e.ctl(put={"docs/gone.md": ["bye", "2026-01-02T03:04:05Z"]}); e.start(ds("sharepoint:me/path:/docs", "plain", CC, A) + ds("sharepoint:me/path:/docs", "keyed", CC, A + "\n  primary_key: id\n  on_conflict: {id: upsert}") + ds("sharepoint:me/path:/docs", "whole", CC, "acceleration: {enabled: true, refresh_check_interval: 3s}"))
+    e.ctl(put={"docs/f1.md": ["edited", "2026-02-01T00:00:00Z"]}, drop="docs/gone.md"); time.sleep(8)
+    for n in ("plain", "keyed", "whole"): e.q(f"SELECT name, content FROM {n} WHERE name IN ('f1.md', 'gone.md') ORDER BY name, content")
+ALL = [unkeyed, repair, workarounds, silentfile, accounts, formats, control, basic, renew, bearer, throttle, refresh, content_error, append, silent, down, big, creds, badsecret]
 def one(i, f):
     e = Env(f.__name__, 19000 + 10 * i)
     try: f(e)

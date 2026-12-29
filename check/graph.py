@@ -45,6 +45,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if self.path == "/_ctl":
             c = json.loads(b)
             for p, v in c.pop("put", {}).items(): put(p, v[0].encode(), v[1])
+            if d := c.pop("drop", 0): FILES.pop(d, 0)
             if n := c.pop("many", 0):
                 for i in range(n): put(f"many/m{i:04}.md", b"x" * c.get("size", 10))
             if c.pop("reset", 0): N.update(peak=0)
