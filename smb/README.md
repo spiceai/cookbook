@@ -6,7 +6,7 @@ This recipe demonstrates how to configure a Spice dataset to connect to SMB (Ser
 
 ## Prerequisites
 
-- An SMB file server that supports SMB 3.1.1 (Windows Server 2016 or later, Samba, or a NAS device), and that accepts connections without SMB encryption
+- An SMB file server that supports SMB 3.1.1 (Windows Server 2016 or later, Samba, or a NAS device). With Spice v2.0 or later, it must also accept connections without SMB encryption
 - Network access to the SMB server (port 445 by default)
 - User credentials with read access to the target share
 - Spice.ai runtime ([Getting Started](https://docs.spiceai.org/getting-started))
@@ -140,7 +140,7 @@ datasets:
 
 ### Domain Accounts
 
-The connector cannot send a domain with the username, so a server refuses `DOMAIN\user`. Use an account that the server accepts by its name alone, such as a local account on the file server:
+From v2.0, the connector cannot send a domain with the username, so a server refuses `DOMAIN\user`. Use an account that the server accepts by its name alone, such as a local account on the file server:
 
 ```yaml
 datasets:
@@ -280,7 +280,7 @@ The SMB connector requires SMB 3.1.1, the only protocol version it negotiates. A
 - Samba servers (Linux/Unix) that support SMB 3.1.1
 - NAS devices (Synology, QNAP, etc.) configured for SMB 3.1.1
 
-The connector does not support SMB encryption. A share that requires it fails to load with `invalid SMB2 header`. [Azure Files](https://learn.microsoft.com/en-us/azure/storage/files/storage-files-planning#encryption-in-transit) requires encryption by default, so its default settings do not work.
+From v2.0, the connector does not support SMB encryption. A share that requires it fails to load with `invalid SMB2 header`. [Azure Files](https://learn.microsoft.com/en-us/azure/storage/files/storage-files-planning#encryption-in-transit) requires encryption by default, so its default settings do not work. Without encryption, anyone who can read the network traffic can read the data, so connect over a private network or a VPN.
 
 ---
 
@@ -310,7 +310,7 @@ Verify network connectivity to the server and check that firewall rules permit p
 
 Common causes of authentication failures:
 
-- **Domain in the username**: The connector cannot send a domain. Use an account that the server accepts by its name alone
+- **Domain in the username**: From v2.0, the connector cannot send a domain. Use an account that the server accepts by its name alone
 - **Incorrect credentials**: Verify username and password are correctly stored in your secret store
 - **Permission denied**: Ensure the user has read access to the share and files
 - **Account locked**: Check if the SMB account is not locked on the server
