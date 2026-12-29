@@ -199,6 +199,8 @@ docker compose down --volumes
 unset SPICE_API_KEY
 ```
 
+To stop the services and keep the data for next time, leave out `--volumes`.
+
 ## Learn more
 
 - [Debezium push ingest](https://spiceai.org/docs/features/cdc/debezium-ingest)
