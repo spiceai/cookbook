@@ -1,0 +1,20 @@
+name: Cosmos DB emulator probe
+on:
+  push:
+    branches: [spiceemma/cosmosdb-emulator-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Spice
+        run: |
+          curl -fsSL https://install.spiceai.org | /bin/bash
+          echo "$HOME/.spice/bin" >> "$GITHUB_PATH"
+      - name: Install the runtime
+        run: spice install v2.5.0-rc.1 --force || spice upgrade v2.5.0-rc.1
+      - run: bash check/probe.sh
