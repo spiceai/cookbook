@@ -91,10 +91,10 @@ Follow these steps to use local Markdown files as a dataset.
 
 ### Step 1: Download Markdown Documents
 
-Download sample Markdown files using the following script:
+Download four data connector pages from the Spice v2.4 documentation as sample Markdown files:
 
 ```shell
-base_url="https://raw.githubusercontent.com/spiceai/docs/refs/heads/trunk/website/docs/components/data-connectors"
+base_url="https://raw.githubusercontent.com/spiceai/docs/refs/heads/trunk/website/versioned_docs/version-2.4.x/components/data-connectors"
 
 files=(
   "clickhouse.md"
@@ -104,7 +104,7 @@ files=(
 )
 
 for file in "${files[@]}"; do
-  curl -O "$base_url/$file"
+  curl -fO "$base_url/$file"
 done
 ```
 
