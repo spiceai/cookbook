@@ -7,14 +7,20 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
-    strategy: { fail-fast: false, matrix: { version: [v2.4.5, v2.5.0-rc.1] } }
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [v2.4.5, v2.5.0-rc.1]
+        part: [basic, renew badsecret, bearer, throttle content_error, refresh, append, silent, down, big, creds]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - run: |
           curl -fsSL "https://github.com/spiceai/spiceai/releases/download/${{ matrix.version }}/spiced_linux_x86_64.tar.gz" | tar xz
           ./spiced --version; bash check/ca.sh ca
-          python3 check/probe.py ./spiced ca out | cut -c1-2600
+          timeout 170 python3 check/probe.py ./spiced ca out ${{ matrix.part }} || echo "PROBE STOPPED $?"
       - if: always()
-        run: for f in out/*/spiced.log; do echo "## $f"; grep -E 'WARN|ERROR' "$f" | grep -v rmcp | cut -c1-500 | head -12; done
+        run: |
+          for f in out/*/spiced.log; do echo "## $f"; grep -vE 'rmcp' "$f" | cut -c1-400 | tail -25; done
+          for f in out/*/req.log out/*/mock.out; do echo "## $f"; head -8 "$f" | cut -c1-300; done

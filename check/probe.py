@@ -9,9 +9,9 @@ class Env:
         for _ in range(100):
             try: s.ctl(); break
             except OSError: time.sleep(.1)
-    def say(s, *a): s.lines.append(" ".join(map(str, a)))
+    def say(s, *a): print(" ".join(map(str, a))[:2600], flush=True)
     def ctl(s, **k): return json.load(urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{s.p}/_ctl", json.dumps(k).encode()), timeout=5))
-    def start(s, datasets, wait=60):
+    def start(s, datasets, wait=20):
         open(f"{s.d}/spicepod.yaml", "w").write("version: v1\nkind: Spicepod\nname: sp\nruntime: {telemetry: {enabled: false}}\ndatasets:\n" + datasets)
         e = dict(os.environ, SSL_CERT_FILE=f"{CA}/ca.pem", HTTPS_PROXY=f"http://127.0.0.1:{s.p}"); e.pop("SSL_CERT_DIR", 0)
         s.spiced = subprocess.Popen([SPICED, "--http", f"127.0.0.1:{s.p+1}", "--flight", f"127.0.0.1:{s.p+2}", "--metrics", f"127.0.0.1:{s.p+3}"], cwd=s.d, env=e, stdout=open(f"{s.d}/spiced.log", "w"), stderr=subprocess.STDOUT)
@@ -109,6 +109,5 @@ def one(i, f):
     except Exception as x: e.say("PROBE ERROR", repr(x))
     finally: e.stop()
     return e
-with cf.ThreadPoolExecutor(4) as ex:
-    for e in ex.map(one, *zip(*[(i, f) for i, f in enumerate(ALL) if not ONLY or f.__name__ in ONLY])):
-        print(f"\n===== {e.name}"); print("\n".join(e.lines), flush=True)
+for i, f in enumerate(ALL):
+    if not ONLY or f.__name__ in ONLY: print(f"\n===== {f.__name__}", flush=True); one(i, f)
