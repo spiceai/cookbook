@@ -128,7 +128,12 @@ def workarounds(e):
     e.q("COPY (SELECT 1 AS id) TO 'sharepoint://me/out/x.csv'"); e.q("SELECT sum(id) FROM js", "again"); e.logs("WARN runtime", "ERROR", n=6)
 def silentfile(e):
     e.start(ds("sharepoint://me/js/", "js", CC[:-1] + ", file_format: json}") + ds("sharepoint:me/path:/docs", "acc", CC, "acceleration: {enabled: true, refresh_check_interval: 3s}")); e.ctl(mode="silent"); e.q("SELECT * FROM js", "server never answers", t=15); time.sleep(6); e.q("SELECT count(*) FROM acc", "accelerated beside it"); e.ctl(mode="ok", put={"docs/new.md": ["n", "2026-02-01T00:00:00Z"]}); e.until("SELECT count(*) n FROM acc", lambda r: '"n":7' in r[1], 40)
-ALL = [workarounds, silentfile, accounts, formats, control, basic, renew, bearer, throttle, refresh, content_error, append, silent, down, big, creds, badsecret]
+def repair(e):
+    acc = "time_column: last_modified_at\ntime_format: timestamp\nacceleration:\n  enabled: true\n  refresh_mode: append\n  refresh_check_interval: 3s\n  primary_key: id\n  on_conflict: {id: upsert}"
+    e.ctl(mode="429content"); e.start(ds("sharepoint:me/path:/docs", "d", CC, acc)); Q = "SELECT name, content FROM d WHERE name = 'f1.md'"
+    e.q(Q, "stored while downloads were refused"); e.ctl(mode="ok"); time.sleep(8); e.q(Q, "after 8 s of append refreshes with downloads working"); a = len(e.reqs()); time.sleep(4); e.say("   content requests in 4 s", sum(x[2].endswith("/content") for x in e.reqs()[a:]))
+    r = urllib.request.Request(f"http://127.0.0.1:{e.p+1}/v1/datasets/d/acceleration/refresh", b'{"refresh_mode":"full"}', {"Content-Type": "application/json"}); x = urllib.request.urlopen(r, timeout=5); e.say("[full refresh requested]", x.status, x.read().decode()[:100]); e.until(Q, lambda r: "body 1" in r[1], 15)
+ALL = [repair, workarounds, silentfile, accounts, formats, control, basic, renew, bearer, throttle, refresh, content_error, append, silent, down, big, creds, badsecret]
 def one(i, f):
     e = Env(f.__name__, 19000 + 10 * i)
     try: f(e)
