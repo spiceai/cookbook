@@ -11,6 +11,7 @@ jobs:
       matrix:
         include:
           - { version: v2.4.5, runner: ubuntu-latest }
+          - { version: v2.4.0, runner: ubuntu-latest }
           - { version: v2.5.0-rc.1, runner: ubuntu-latest }
           - { version: v2.4.5, runner: ubuntu-24.04-arm }
     name: ${{ matrix.version }} on ${{ matrix.runner }}
