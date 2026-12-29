@@ -138,7 +138,12 @@ def unkeyed(e):
     e.ctl(put={"docs/gone.md": ["bye", "2026-01-02T03:04:05Z"]}); e.start(ds("sharepoint:me/path:/docs", "plain", CC, A) + ds("sharepoint:me/path:/docs", "keyed", CC, A + "\n  primary_key: id\n  on_conflict: {id: upsert}") + ds("sharepoint:me/path:/docs", "whole", CC, "acceleration: {enabled: true, refresh_check_interval: 3s}"))
     e.ctl(put={"docs/f1.md": ["edited", "2026-02-01T00:00:00Z"]}, drop="docs/gone.md"); time.sleep(8)
     for n in ("plain", "keyed", "whole"): e.q(f"SELECT name, content FROM {n} WHERE name IN ('f1.md', 'gone.md') ORDER BY name, content")
-ALL = [unkeyed, repair, workarounds, silentfile, accounts, formats, control, basic, renew, bearer, throttle, refresh, content_error, append, silent, down, big, creds, badsecret]
+def texts(e):
+    P = lambda f: CC[:-1] + f", file_format: {f}}}"
+    e.start(ds("sharepoint://me/docs/", "md", P("md")) + ds("sharepoint://me/docs/f1.md", "one", CC) + ds("sharepoint://me/js/", "js", P("json"), "has_metadata_table: true") + ds("sharepoint:me/path:/docs", "listing", CC, "has_metadata_table: true"), wait=8)
+    for q in ("SELECT count(*) FROM md", "SELECT count(*) FROM one", "SELECT count(*) FROM js", "SELECT * FROM metadata.js", "SELECT count(*) FROM metadata.listing"): e.q(q)
+    e.logs("WARN runtime", "ERROR", n=6)
+ALL = [texts, unkeyed, repair, workarounds, silentfile, accounts, formats, control, basic, renew, bearer, throttle, refresh, content_error, append, silent, down, big, creds, badsecret]
 def one(i, f):
     e = Env(f.__name__, 19000 + 10 * i)
     try: f(e)
