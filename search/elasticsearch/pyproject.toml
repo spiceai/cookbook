@@ -7,5 +7,5 @@ requires-python = ">=3.13"
 dependencies = [
     "faker>=40.15.0",
     "pandas>=3.0.2",
-    "pyarrow>=24.0.0",
+    "pyarrow>=26.0.1",
 ]
