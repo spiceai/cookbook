@@ -1,13 +1,26 @@
 # DuckLake Catalog Connector
 
-Works with `v2.5+`.
+Works with `v2.4+`.
 
 The DuckLake Catalog Connector enables Spice to automatically discover and query all schemas and tables in a [DuckLake](https://ducklake.select/) catalog — an open lakehouse format that stores metadata in a SQLite-compatible database and data in Parquet files.
 
 ## Prerequisites
 
-- Spice v2.5 or later is installed (see the [Getting Started](https://docs.spiceai.org/getting-started) documentation).
-- DuckDB **v2.0.1** is installed, in two parts: the DuckDB CLI, to create a DuckLake catalog, and the DuckDB shared library (`libduckdb`), which Spice loads to read and write DuckLake tables. DuckDB's install script installs both:
+- Spice v2.4 or later is installed (see the [Getting Started](https://docs.spiceai.org/getting-started) documentation). Check the version with `spice version`: the DuckDB version to install depends on it.
+- **Spice v2.4.x** embeds DuckDB 1.4.4, so install only the DuckDB CLI, pinned to v1.4.4:
+
+  ```bash
+  curl https://install.duckdb.org | DUCKDB_VERSION=1.4.4 sh
+  export PATH="$HOME/.duckdb/cli/1.4.4:$PATH"
+  duckdb --version
+  ```
+
+  ```text
+  v1.4.4 (Andium) 6ddac802ff
+  ```
+
+  Spice v2.4.x cannot read a catalog created by a newer DuckDB CLI. The catalog fails to load in Step 4 with `Trying to read a database file with version number …, but we can only read versions between 64 and 67`. Skip the driver manifest in Step 4 too, because v2.4.x does not use it.
+- **Spice v2.5 and later** load DuckDB **v2.0.1**, installed in two parts: the DuckDB CLI, to create a DuckLake catalog, and the DuckDB shared library (`libduckdb`), which Spice loads to read and write DuckLake tables. DuckDB's install script installs both:
 
   ```bash
   curl https://install.duckdb.org | DUCKDB_VERSION=2.0.1 DUCKDB_INSTALL=cli,shared sh
@@ -117,7 +130,9 @@ catalogs:
 
 ## Step 4. Start the Spice runtime
 
-Tell Spice where the DuckDB library is. Spice finds it through a driver manifest: a small file named `duckdb.toml` that holds the path to the library. Create the manifest, and point `ADBC_DRIVER_PATH` at its directory:
+On Spice v2.4.x, skip the driver manifest below and run `spice run`: v2.4.x uses its embedded DuckDB.
+
+On Spice v2.5 and later, tell Spice where the DuckDB library is. Spice finds it through a driver manifest: a small file named `duckdb.toml` that holds the path to the library. Create the manifest, and point `ADBC_DRIVER_PATH` at its directory:
 
 ```bash
 mkdir -p adbc-drivers
@@ -262,13 +277,13 @@ catalogs:
     access: read_write
 ```
 
-Restart Spice in the terminal where `ADBC_DRIVER_PATH` is set, and insert data:
+Restart Spice (on v2.5 and later, in the terminal where `ADBC_DRIVER_PATH` is set), and insert data:
 
 ```bash
 spice run
 ```
 
-Spice logs two warnings: any local process can write to the catalog until [API key authentication](https://spiceai.org/docs/api/auth) is configured, and catalog write access is a preview feature:
+Spice v2.5 and later log two warnings, and v2.4.x logs only the second: any local process can write to the catalog until [API key authentication](https://spiceai.org/docs/api/auth) is configured, and catalog write access is a preview feature:
 
 ```bash
 2026-03-02T10:00:00.000000Z  WARN spiced: `runtime.auth` is not configured, so any process on this machine can modify catalog 'my_lakehouse' (`access: read_write`). Configure `runtime.auth` with a read-write API key, or restrict network access to authorized callers. See https://spiceai.org/docs/api/auth
@@ -323,7 +338,7 @@ datasets:
 
 This is useful when you only need specific tables or want to configure each dataset independently (e.g., with different acceleration settings).
 
-Run this Spicepod from the directory where you created the catalog in Step 2, in a terminal where `ADBC_DRIVER_PATH` is set as in Step 4. The catalog was created with a relative path (`ATTACH 'ducklake:metadata.ducklake'`), so DuckLake records its data files as relative paths (`metadata.ducklake.files/...`) and resolves them against the directory Spice runs in. From another directory, every query fails with `Cannot open file "metadata.ducklake.files/..."`, even when `ducklake_connection_string` is an absolute path. To use the catalog from anywhere, create it with an absolute data path, for example `ATTACH 'ducklake:/abs/path/metadata.ducklake' AS my_lakehouse (DATA_PATH '/abs/path/data/');`.
+Run this Spicepod from the directory where you created the catalog in Step 2. On v2.5 and later, run it in a terminal where `ADBC_DRIVER_PATH` is set as in Step 4. The catalog was created with a relative path (`ATTACH 'ducklake:metadata.ducklake'`), so DuckLake records its data files as relative paths (`metadata.ducklake.files/...`) and resolves them against the directory Spice runs in. From another directory, every query fails with `Cannot open file "metadata.ducklake.files/..."`, even when `ducklake_connection_string` is an absolute path. To use the catalog from anywhere, create it with an absolute data path, for example `ATTACH 'ducklake:/abs/path/metadata.ducklake' AS my_lakehouse (DATA_PATH '/abs/path/data/');`.
 
 ## Using with Cloud Storage (S3)
 
